@@ -79,6 +79,17 @@
   .state { text-align:center; padding:60px 20px; color:var(--muted); }
   .state h2 { color:var(--ink); font-size:22px; margin-bottom:8px; }
 
+  /* Pro-Q-Kine codes */
+  .pqk-head { display:flex; flex-wrap:wrap; align-items:flex-start; gap:10px 14px; }
+  .pqk-head .spacer { flex:1; }
+  .pqk-list { margin-top:12px; display:flex; flex-direction:column; gap:2px; max-width:420px; }
+  .pqk-item { display:flex; align-items:baseline; gap:10px; padding:6px 8px; border-radius:8px; cursor:pointer; border:0; background:transparent; text-align:left; }
+  .pqk-item:hover { background:var(--row); }
+  .pqk-item code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:15px; font-weight:700; letter-spacing:.03em; }
+  .pqk-item span { color:var(--muted); font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pqk-item.copied code { color:var(--ok); }
+  .pqk-opts { display:flex; align-items:center; gap:8px; font-size:13.5px; color:var(--muted); }
+
   /* detailpaneel */
   .scrim { position:fixed; inset:0; background:rgba(20,28,46,.45); opacity:0; pointer-events:none; transition:opacity .2s; z-index:50; }
   .scrim.on { opacity:1; pointer-events:auto; }
@@ -127,6 +138,15 @@
   var STATUS = { nieuw: "Nog niet betaald", betaald: "Betaald", geannuleerd: "Geannuleerd" };
   var opNaam = function (k) { return (data.opleidingen[k] && data.opleidingen[k].naam) || k; };
   var naam = function (r) { return r.voornaam + " " + r.achternaam; };
+  // Pro-Q-Kine: korte code = de eerste cijfers van het RIZIV-nummer (bv. 5-65543-2x-xxx → 5655432)
+  var PQK_DIGITS = 7;
+  var pqk = function (r) { return String(r.riziv || "").replace(/\D/g, "").slice(0, PQK_DIGITS); };
+  var pqkOnlyPaid = false;
+  function copy(text, el) {
+    var done = function () { if (el) { el.classList.add("copied"); setTimeout(function () { el.classList.remove("copied"); }, 1200); } };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done);
+    else { var t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); done(); }
+  }
 
   function load() {
     fetch("/api/beheer", { credentials: "same-origin" }).then(function (r) {
@@ -188,6 +208,7 @@
         '<div class="card"><h2>Per opleiding</h2><p class="sub">Actieve inschrijvingen (zonder annuleringen).</p><div class="bars">' + opHtml + "</div></div>" +
         '<div class="card"><h2>Factuur op naam van</h2><p class="sub">Bepaalt of de factuur via Peppol of per e-mail vertrekt.</p><div class="bars">' + factHtml + "</div></div>" +
       "</div>" +
+      '<div class="card" style="margin-bottom:16px" id="pqk"></div>' +
       '<div class="card">' +
         '<div class="tools"><input type="search" id="q" placeholder="Zoek op naam, e-mail, RIZIV, onderneming…" value="' + esc(filter.q) + '">' +
         '<select id="fs"><option value="">Alle statussen</option>' + stOpts + "</select>" +
@@ -199,6 +220,28 @@
     $("fs").addEventListener("change", function (e) { filter.status = e.target.value; table(); });
     $("fo").addEventListener("change", function (e) { filter.opleiding = e.target.value; table(); });
     table();
+    pqkCard();
+  }
+
+  function pqkCard() {
+    var list = data.inschrijvingen.filter(function (r) { return r.status !== "geannuleerd" && (!pqkOnlyPaid || r.status === "betaald"); })
+      .slice().sort(function (a, b) { return a.achternaam.localeCompare(b.achternaam, "nl") || a.voornaam.localeCompare(b.voornaam, "nl"); });
+    $("pqk").innerHTML =
+      '<div class="pqk-head"><div><h2>Codes voor Pro-Q-Kine</h2><p class="sub" style="margin-bottom:0">De eerste ' + PQK_DIGITS + ' cijfers van elk RIZIV-nummer, gesorteerd op achternaam. Klik op een code om ze te kopiëren.</p></div><span class="spacer"></span>' +
+      '<label class="pqk-opts"><input type="checkbox" id="pqkPaid"' + (pqkOnlyPaid ? " checked" : "") + '> Enkel betaald</label>' +
+      '<button class="btn primary" type="button" id="pqkAll"' + (list.length ? "" : " disabled") + '>Kopieer alle codes (' + list.length + ')</button></div>' +
+      (list.length ? '<div class="pqk-list">' + list.map(function (r, i) {
+        return '<button type="button" class="pqk-item" data-i="' + i + '" title="Kopieer ' + esc(pqk(r)) + '"><code>' + esc(pqk(r)) + '</code><span>' + esc(r.achternaam + " " + r.voornaam) + '</span></button>';
+      }).join("") + "</div>" : '<p class="empty-small" style="margin-top:12px">Nog geen codes.</p>');
+    $("pqkPaid").addEventListener("change", function (e) { pqkOnlyPaid = e.target.checked; pqkCard(); });
+    $("pqkAll").addEventListener("click", function (e) {
+      var btn = e.currentTarget;
+      copy(list.map(pqk).join("\n"));
+      btn.textContent = "Gekopieerd ✓"; setTimeout(function () { pqkCard(); }, 1400);
+    });
+    Array.prototype.forEach.call($("pqk").querySelectorAll(".pqk-item"), function (b) {
+      b.addEventListener("click", function () { copy(pqk(list[+b.getAttribute("data-i")]), b); });
+    });
   }
 
   function kpi(lab, val, note) {
@@ -274,7 +317,7 @@
 
   $("csv").addEventListener("click", function () {
     if (!data) return;
-    var cols = [["Datum", function (r) { return new Date(r.ts).toISOString().slice(0, 10); }], ["Voornaam", "voornaam"], ["Achternaam", "achternaam"], ["E-mail", "email"], ["Gsm", "telefoon"], ["RIZIV", "riziv"],
+    var cols = [["Datum", function (r) { return new Date(r.ts).toISOString().slice(0, 10); }], ["Voornaam", "voornaam"], ["Achternaam", "achternaam"], ["E-mail", "email"], ["Gsm", "telefoon"], ["RIZIV", "riziv"], ["Pro-Q-Kine-code", function (r) { return pqk(r); }],
       ["Opleiding", function (r) { return opNaam(r.opleiding); }], ["Factuur op", function (r) { return r.factuur_type === "onderneming" ? "Onderneming" : "Privé"; }], ["Onderneming", "bedrijf"], ["Ondernemingsnummer", "ondernemingsnr"],
       ["Straat", "straat"], ["Postcode", "postcode"], ["Gemeente", "gemeente"], ["Bedrag", function (r) { return ((r.bedrag || 0) / 100).toFixed(2).replace(".", ","); }], ["Status", function (r) { return STATUS[r.status]; }], ["Notitie", "opmerking"]];
     var cell = function (v) { v = v == null ? "" : String(v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
