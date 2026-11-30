@@ -941,7 +941,7 @@ window.Colleo = (function () {
         if (!x.r.ok) throw new Error(x.j.message || 'Inloggen lukte niet. Probeer het opnieuw.');
         if (x.j.role === 'admin') { location.href = x.j.redirect || '/beheer'; return; }
         // cursistenaccounts volgen later: voorlopig het prototype-portaal
-        Colleo.setUser({ name: nameFromEmail(email), email: email, riziv: '0-00000-00-000' });
+        Colleo.setUser({ name: nameFromEmail(email), email: email, riziv: '' });
         location.href = 'portaal.html';
       })
       .catch(function (err) { errEl.textContent = err.message; errEl.hidden = false; btn.disabled = false; });

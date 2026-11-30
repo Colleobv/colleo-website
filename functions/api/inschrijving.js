@@ -31,7 +31,8 @@ export async function onRequestPost({ request, env }) {
   if (!r.voornaam) errors.voornaam = "Vul je voornaam in.";
   if (!r.achternaam) errors.achternaam = "Vul je achternaam in.";
   if (!validEmail(r.email)) errors.email = "Vul een geldig e-mailadres in.";
-  if (r.riziv.length !== 11) errors.riziv = "Een RIZIV-nummer heeft 11 cijfers.";
+  if (r.riziv.length !== 11) errors.riziv = "Een RIZIV-nummer heeft 11 cijfers (bv. 5-12345-67-527).";
+  else if (!/^[57]/.test(r.riziv)) errors.riziv = "Het RIZIV-nummer van een kinesitherapeut begint met 5 (of 7). Kijk het even na op je RIZIV-erkenning.";
   if (!r.straat) errors.straat = "Vul je straat en huisnummer in.";
   if (!r.postcode) errors.postcode = "Vul je postcode in.";
   if (!r.gemeente) errors.gemeente = "Vul je gemeente in.";
