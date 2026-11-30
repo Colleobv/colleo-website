@@ -612,7 +612,15 @@ p { margin: 0; text-wrap: pretty; }
 .plan-row summary:hover .plan-t { color: var(--accent-ink); }
 .plan-more { padding: 0 2px 14px 140px; font-size: 0.9rem; color: var(--muted); }
 .plan-more p { margin: 0; }
-.plan-guide { display: inline-block; margin-top: 8px; font-weight: 600; color: var(--accent-ink); }
+.plan-guide { font-weight: 600; color: var(--accent-ink); }
+.plan-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+.plan-check { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; color: var(--navy); cursor: pointer; }
+.plan-check input { accent-color: var(--accent); width: 17px; height: 17px; }
+.plan-step { display: inline-flex; align-items: center; gap: 10px; color: var(--navy); }
+.plan-step button { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--hairline); background: var(--surface); cursor: pointer; font-size: 1rem; }
+.plan-ne { color: var(--muted); } .plan-ne b { color: var(--accent-ink); }
+.plan-row.done .plan-t { color: var(--muted); text-decoration: line-through; }
+.plan-row.done .plan-d::before { content: "✓ "; }
 @media (max-width: 960px) { .plan-cols { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .plan-row summary { grid-template-columns: 1fr 64px 18px; } .plan-d { grid-column: 1 / -1; margin-bottom: -6px; } .plan-more { padding-left: 2px; } }
 .hl-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
@@ -765,36 +773,36 @@ p { margin: 0; text-wrap: pretty; }
     <div class="plan-cols">
       <div class="plan-col">
         <div class="plan-k"><span class="plan-badge yr">Elk jaar</span><h3>In 2027</h3></div>
-        <details class="plan-row">
+        <details class="plan-row" data-crit="verbetertraject">
           <summary><span class="plan-d">Vóór eind maart</span><span class="plan-t">Verbetertraject invullen</span><span class="by self">Zelf</span><span class="plan-chev" aria-hidden="true"></span></summary>
-          <div class="plan-more"><p>Kies één punt waarop je je praktijk wil verbeteren en noteer het in je Pro-Q-Kine-portfolio.</p><a class="plan-guide" href="handleiding-verbetertraject.html">Bekijk de handleiding &rarr;</a></div>
+          <div class="plan-more"><p>Doe je zelf, in het voorjaar. Kies één punt waarop je je praktijk wil verbeteren en noteer het in je Pro-Q-Kine-portfolio (Evaluaties → Verbetertraject). Een uitgebreide uitleg is niet nodig; in de handleiding vind je een voorbeeld.</p><div class="plan-foot"><a class="plan-guide" href="handleiding-verbetertraject.html">Bekijk de handleiding &rarr;</a><span class="plan-track"></span></div></div>
         </details>
-        <details class="plan-row">
+        <details class="plan-row" data-crit="navorming">
           <summary><span class="plan-d">Doorheen het jaar</span><span class="plan-t">5 opleidingen (40 NE)</span><span class="by col">Colleo</span><span class="plan-chev" aria-hidden="true"></span></summary>
-          <div class="plan-more"><p>Live of als e-learning, jij kiest. Na elke opleiding vul je de cursusevaluatie in: pas dan krijg je je punten.</p><a class="plan-guide" href="handleiding-cursusevaluatie.html">Bekijk de handleiding &rarr;</a></div>
+          <div class="plan-more"><p>Hiervoor zorgt Colleo: 5 geaccrediteerde opleidingen van elk 8 NE, samen 40 NE. Je kiest zelf of je ze live of als e-learning volgt. Na elke opleiding vul je zelf de cursusevaluatie in via je portfolio: pas dan worden de punten toegekend.</p><div class="plan-foot"><a class="plan-guide" href="handleiding-cursusevaluatie.html">Bekijk de handleiding &rarr;</a><span class="plan-track"></span></div></div>
         </details>
-        <details class="plan-row">
+        <details class="plan-row" data-crit="evaluatie">
           <summary><span class="plan-d">Vanaf 1 november</span><span class="plan-t">Evaluatie verbetertraject</span><span class="by self">Zelf</span><span class="plan-chev" aria-hidden="true"></span></summary>
-          <div class="plan-more"><p>Kijk terug op het verbetertraject dat je in het voorjaar invulde.</p><a class="plan-guide" href="handleiding-evaluatie-verbetertraject.html">Bekijk de handleiding &rarr;</a></div>
+          <div class="plan-more"><p>Doe je zelf, vanaf 1 november. Kijk terug op het verbetertraject dat je in het voorjaar invulde (Evaluaties → Evaluatie van het verbetertraject). Ook als je je doel niet haalde, vul je de evaluatie gewoon in.</p><div class="plan-foot"><a class="plan-guide" href="handleiding-evaluatie-verbetertraject.html">Bekijk de handleiding &rarr;</a><span class="plan-track"></span></div></div>
         </details>
-        <details class="plan-row">
+        <details class="plan-row" data-crit="pr_vast">
           <summary><span class="plan-d">23 november</span><span class="plan-t">Peer review vast thema</span><span class="by col">Colleo</span><span class="plan-chev" aria-hidden="true"></span></summary>
-          <div class="plan-more"><p>Online. Daarna vul je de cursusevaluatie in.</p><a class="plan-guide" href="handleiding-cursusevaluatie.html">Bekijk de handleiding &rarr;</a></div>
+          <div class="plan-more"><p>Hiervoor zorgt Colleo: online peer review met het door Pro-Q-Kine vastgelegde jaarthema. Achteraf vul je zelf de cursusevaluatie in, net zoals bij een opleiding.</p><div class="plan-foot"><a class="plan-guide" href="handleiding-cursusevaluatie.html">Bekijk de handleiding &rarr;</a><span class="plan-track"></span></div></div>
         </details>
-        <details class="plan-row">
+        <details class="plan-row" data-crit="pr_vrij">
           <summary><span class="plan-d">7 december</span><span class="plan-t">Peer review vrij thema</span><span class="by col">Colleo</span><span class="plan-chev" aria-hidden="true"></span></summary>
-          <div class="plan-more"><p>Online. Daarna vul je de cursusevaluatie in.</p><a class="plan-guide" href="handleiding-cursusevaluatie.html">Bekijk de handleiding &rarr;</a></div>
+          <div class="plan-more"><p>Hiervoor zorgt Colleo: online peer review met een vrij thema. Achteraf vul je zelf de cursusevaluatie in, net zoals bij een opleiding.</p><div class="plan-foot"><a class="plan-guide" href="handleiding-cursusevaluatie.html">Bekijk de handleiding &rarr;</a><span class="plan-track"></span></div></div>
         </details>
       </div>
       <div class="plan-col alt">
         <div class="plan-k"><span class="plan-badge per">Eén keer</span><h3>In 2025–2027</h3></div>
-        <details class="plan-row">
+        <details class="plan-row" data-crit="checklist">
           <summary><span class="plan-d">Vóór 31 dec 2027</span><span class="plan-t">Checklist 'Praktijk'</span><span class="by self">Zelf</span><span class="plan-chev" aria-hidden="true"></span></summary>
-          <div class="plan-more"><p>Korte zelfreflectie over je praktijk. Al ingevuld in 2025 of 2026? Dan ben je in orde.</p><a class="plan-guide" href="handleiding-checklist-praktijk.html">Bekijk de handleiding &rarr;</a></div>
+          <div class="plan-more"><p>Doe je zelf, maar één keer in 2025–2027 (Evaluaties → Checklist 'Praktijk'). Een korte zelfreflectie over je praktijk. Al ingevuld in 2025 of 2026? Dan ben je in orde.</p><div class="plan-foot"><a class="plan-guide" href="handleiding-checklist-praktijk.html">Bekijk de handleiding &rarr;</a><span class="plan-track"></span></div></div>
         </details>
-        <details class="plan-row">
+        <details class="plan-row" data-crit="patienten">
           <summary><span class="plan-d">Vóór 31 dec 2027</span><span class="plan-t">10 patiëntenbevragingen</span><span class="by self">Zelf</span><span class="plan-chev" aria-hidden="true"></span></summary>
-          <div class="plan-more"><p>Nodig patiënten uit via hun e-mailadres. Minstens 10 moeten de vragenlijst echt invullen.</p><a class="plan-guide" href="handleiding-patientenbevraging.html">Bekijk de handleiding &rarr;</a></div>
+          <div class="plan-more"><p>Doe je zelf, één keer in 2025–2027 (Evaluaties → Patiëntenbevraging). Nodig patiënten uit via hun e-mailadres: minstens 10 moeten de vragenlijst echt invullen. Tip: ook behandelde familieleden of vrienden mogen meedoen.</p><div class="plan-foot"><a class="plan-guide" href="handleiding-patientenbevraging.html">Bekijk de handleiding &rarr;</a><span class="plan-track"></span></div></div>
         </details>
       </div>
     </div>
@@ -802,17 +810,8 @@ p { margin: 0; text-wrap: pretty; }
 
   <div class="dash-grid">
     <div>
-      <!-- jaarcriteria -->
-      <div class="dash-sec-title big">
-        <h3><span class="plan-badge yr">Elk jaar</span> 2027</h3>
-        <span class="meta" id="jaarMeta"></span>
-      </div>
-      <p class="hint" style="color:var(--muted);font-size:0.92rem;margin:-6px 0 12px">Elk jaar opnieuw, vóór 31 december.</p>
-      <div class="portfolio-note">Je Pro-Q-Kine-portfolio vul je zelf aan: wij hebben er geen toegang toe.</div>
-      <div class="crit-tl" id="jaarCrit"></div>
-
       <!-- sessions -->
-      <div class="dash-sec-title" style="margin-top:40px">
+      <div class="dash-sec-title" style="margin-top:6px">
         <h3>Jouw opleidingen</h3>
         <span class="meta" id="sessMeta"></span>
       </div>
@@ -821,13 +820,6 @@ p { margin: 0; text-wrap: pretty; }
     </div>
 
     <aside>
-      <!-- periodecriteria -->
-      <section class="side-card">
-        <h3 class="big"><span class="plan-badge per">Eén keer</span> 2025–2027</h3>
-        <p class="hint">Eén keer in de hele periode, vóór 31 december 2027.</p>
-        <div class="crit-tl" id="periodeCrit" style="margin-top:16px"></div>
-      </section>
-
       <!-- handleidingen -->
       <section class="side-card" id="handleidingen">
         <h3>Handleidingen Pro-Q-Kine</h3>
@@ -1194,13 +1186,32 @@ if (Colleo.requireAuth()) {
     }
   }
 
+
+  function renderPlan() {
+    const all = Colleo.jaarcriteria.concat(Colleo.periodecriteria);
+    document.querySelectorAll('.plan-row[data-crit]').forEach(function (row) {
+      const c = all.find(function (x) { return x.id === row.dataset.crit; }); if (!c) return;
+      const done = Colleo.isCritDone(c);
+      row.classList.toggle('done', done);
+      const t = row.querySelector('.plan-track');
+      if (c.type === 'check') {
+        t.innerHTML = '<label class="plan-check"><input type="checkbox"' + (done ? ' checked' : '') + '> Gedaan</label>';
+        t.querySelector('input').addEventListener('change', function (e) { Colleo.setCheck(c.id, e.target.checked); renderAll(); });
+      } else if (c.type === 'count') {
+        const v = Colleo.countState(c.id);
+        t.innerHTML = '<span class="plan-step"><button type="button" data-d="-1" aria-label="Minder">−</button><b>' + v + ' / ' + c.target + '</b><button type="button" data-d="1" aria-label="Meer">+</button></span>';
+        t.querySelectorAll('button').forEach(function (bt) { bt.addEventListener('click', function (e) { e.preventDefault(); Colleo.setCount(c.id, Math.max(0, v + Number(bt.dataset.d))); renderAll(); }); });
+      } else {
+        t.innerHTML = '<span class="plan-ne"><b>' + Colleo.earnedNE() + '</b> / ' + Colleo.REQUIRED_NE + ' NE</span>';
+      }
+    });
+  }
+
   function renderAll() {
     renderRing(); renderTimeline();
-    renderCritList('jaarCrit', Colleo.jaarcriteria);
-    renderCritList('periodeCrit', Colleo.periodecriteria);
+    renderPlan();
     renderSessions(); renderCert();
     const p = Colleo.progress();
-    document.getElementById('jaarMeta').textContent = p.jaarDone + ' van ' + p.jaarTotal + ' behaald';
   }
 
   renderAll();
