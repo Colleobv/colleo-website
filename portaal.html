@@ -581,6 +581,8 @@ p { margin: 0; text-wrap: pretty; }
 .crit-how { background: none; border: none; color: var(--accent-ink); font-size: 0.82rem; font-weight: 600; padding: 8px 0 0; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
 .crit-help { font-size: 0.88rem; color: var(--muted); line-height: 1.5; margin-top: 8px; padding: 11px 13px; background: var(--bg-2); border-radius: 10px; display: none; }
 .crit.open .crit-help { display: block; }
+.crit-guide { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; margin-left: 4px; padding: 7px 12px; border-radius: 999px; font-size: 0.86rem; font-weight: 600; color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 16%, var(--surface)); text-decoration: none; }
+.crit-guide:hover { background: color-mix(in srgb, var(--accent) 28%, var(--surface)); }
 .crit-how .car { transition: transform .15s; display: inline-flex; }
 .crit.open .crit-how .car { transform: rotate(90deg); }
 .managed { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 18%, var(--surface)); padding: 4px 9px; border-radius: 999px; white-space: nowrap; flex: none; }
@@ -835,12 +837,12 @@ window.Colleo = (function () {
   const jaarcriteria = [
     { id: "verbetertraject", label: "Verbetertraject invullen", when: "Vóór eind maart", type: "check", by: "zelf",
       help: "Doe je zelf. Je vult een verbetertraject in via je Pro-Q-Kine-portfolio (tabblad Evaluaties → Verbetertraject). Het onderwerp kies je vrij en een uitgebreide uitleg is niet nodig. Wij bezorgen je een stap-voor-stap handleiding met een voorbeeld." },
-    { id: "navorming", label: "40 navormingseenheden behalen", when: "Vóór 31 dec", type: "ne", by: "colleo",
-      help: "Hiervoor zorgt Colleo. De 5 geaccrediteerde avondsessies leveren elk 8 NE, samen 40 NE. Let op: je voegt de navormingen zelf toe in je Pro-Q-Kine-portfolio. Wij hebben daar technisch geen toegang toe." },
-    { id: "pr_vrij", label: "Peer review — vrij thema", when: "Vóór 31 dec", type: "check", by: "colleo",
-      help: "Hiervoor zorgt Colleo: we organiseren een peer review met een vrij thema. De registratie in je Pro-Q-Kine-portfolio doe je zelf." },
-    { id: "pr_vast", label: "Peer review — vastgelegd thema", when: "Vóór 31 dec", type: "check", by: "colleo",
-      help: "Hiervoor zorgt Colleo: we organiseren een peer review met het door Pro-Q-Kine vastgelegde jaarthema. De registratie in je Pro-Q-Kine-portfolio doe je zelf." },
+    { id: "navorming", label: "40 navormingseenheden behalen", when: "Vóór 31 dec", type: "ne", by: "colleo", guide: { href: "handleiding-cursusevaluatie.html", label: "Handleiding: cursusevaluatie invullen" }, 
+      help: "Hiervoor zorgt Colleo. De 5 geaccrediteerde avondsessies leveren elk 8 NE, samen 40 NE. Na elke sessie vul je zelf een cursusevaluatie in via je Pro-Q-Kine-portfolio: pas dan worden de punten toegekend. Wij hebben technisch geen toegang tot je portfolio." },
+    { id: "pr_vrij", label: "Peer review — vrij thema", when: "Vóór 31 dec", type: "check", by: "colleo", guide: { href: "handleiding-cursusevaluatie.html", label: "Handleiding: cursusevaluatie invullen" }, 
+      help: "Hiervoor zorgt Colleo: we organiseren een online peer review met een vrij thema. Achteraf vul je zelf de cursusevaluatie in via je Pro-Q-Kine-portfolio, net zoals bij een avondsessie: pas dan telt de peer review mee." },
+    { id: "pr_vast", label: "Peer review — vastgelegd thema", when: "Vóór 31 dec", type: "check", by: "colleo", guide: { href: "handleiding-cursusevaluatie.html", label: "Handleiding: cursusevaluatie invullen" }, 
+      help: "Hiervoor zorgt Colleo: we organiseren een online peer review met het door Pro-Q-Kine vastgelegde jaarthema. Achteraf vul je zelf de cursusevaluatie in via je Pro-Q-Kine-portfolio, net zoals bij een avondsessie: pas dan telt de peer review mee." },
     { id: "evaluatie", label: "Evaluatie van het verbetertraject", when: "Vanaf november", type: "check", by: "zelf",
       help: "Doe je zelf. Op het einde van het jaar (vanaf november) vul je de evaluatie van je verbetertraject in via je Pro-Q-Kine-portfolio. Je kijkt terug op de doelen die je in het voorjaar stelde." },
   ];
@@ -1052,7 +1054,8 @@ if (Colleo.requireAuth()) {
       }
 
       body += '<button class="crit-how" type="button"><span class="car">' + icon('chevron', 14) + '</span> Wat houdt dit in?</button>' +
-        '<div class="crit-help">' + esc(c.help) + '</div>';
+        '<div class="crit-help">' + esc(c.help) + '</div>' +
+        (c.guide ? '<a class="crit-guide" href="' + c.guide.href + '">' + icon('book', 15) + ' ' + esc(c.guide.label) + ' <span aria-hidden="true">&rarr;</span></a>' : '');
 
       row.innerHTML = node + '<div class="crit-card">' + body + '</div>';
 
