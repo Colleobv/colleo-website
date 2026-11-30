@@ -210,6 +210,9 @@ p { margin: 0; text-wrap: pretty; }
   transition: transform .16s ease, box-shadow .16s ease;
 }
 .prog-row:hover { transform: translateX(4px); box-shadow: var(--shadow-md); }
+a.prog-row { color: inherit; text-decoration: none; cursor: pointer; }
+.prog-row .more { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 0.9rem; font-weight: 600; color: var(--accent-ink); }
+a.prog-row:hover .more { text-decoration: underline; }
 .prog-row .idx { font-family: var(--font-display); font-weight: 700; font-size: 1.9rem; color: var(--accent-ink); }
 .prog-row .body .topic { font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; color: var(--navy); }
 .prog-row .body .desc { color: var(--muted); margin-top: 4px; font-size: 0.98rem; }
@@ -1370,6 +1373,13 @@ function Why() {
     size: 26
   })), React.createElement("h3", null, c.h), React.createElement("p", null, c.p))))));
 }
+const PEER_REVIEWS = [{
+  topic: "Peer review met verplicht thema",
+  date: "di 23 nov 2027"
+}, {
+  topic: "Peer review met vrij thema",
+  date: "di 7 dec 2027"
+}];
 function Programma({
   sessions
 }) {
@@ -1384,8 +1394,10 @@ function Programma({
     className: "eyebrow"
   }, "Het programma"), React.createElement("h2", null, "Vijf avonden naar je volledige accreditatie."), React.createElement("p", null, "Elke sessie is goed voor 8 Pro-Q-Kine punten. Samen met 2 peer reviews behaal je de vereiste 40 punten in één jaar.")), React.createElement("div", {
     className: "prog-list"
-  }, sessions.map((s, i) => React.createElement("div", {
+  }, sessions.map((s, i) => React.createElement("a", {
     className: "prog-row reveal",
+    href: "programma.html#sessie-" + (i + 1),
+    "aria-label": s.topic + " \u2014 bekijk het programma",
     style: {
       transitionDelay: `${i * 60}ms`
     },
@@ -1398,13 +1410,40 @@ function Programma({
     className: "topic"
   }, s.topic), React.createElement("div", {
     className: "desc"
-  }, s.desc)), React.createElement("div", {
+  }, s.desc), React.createElement("span", {
+    className: "more"
+  }, "Bekijk het programma \u2192")), React.createElement("div", {
     className: "meta"
   }, React.createElement("div", {
     className: "date"
   }, s.date), React.createElement("div", {
     className: "ne"
   }, s.ne, " punten"))))), React.createElement("div", {
+    className: "prog-list",
+    style: {
+      marginTop: 14
+    }
+  }, PEER_REVIEWS.map((s, i) => React.createElement("a", {
+    className: "prog-row reveal",
+    href: "programma.html#peer-reviews",
+    key: "pr" + i
+  }, React.createElement("div", {
+    className: "idx"
+  }, "PR"), React.createElement("div", {
+    className: "body"
+  }, React.createElement("div", {
+    className: "topic"
+  }, s.topic), React.createElement("div", {
+    className: "desc"
+  }, "Online \u00b7 20u00 \u2013 22u00"), React.createElement("span", {
+    className: "more"
+  }, "Bekijk het programma \u2192")), React.createElement("div", {
+    className: "meta"
+  }, React.createElement("div", {
+    className: "date"
+  }, s.date), React.createElement("div", {
+    className: "ne"
+  }, "Online"))))), React.createElement("div", {
     style: {
       marginTop: 28
     }
@@ -1835,11 +1874,11 @@ const TWEAK_DEFAULTS = {
   "heroLede": "Colleo brengt je in \u00e9\u00e9n jaar aan 40 navormingseenheden en 2 peer reviews \u2014 met avondsessies (fysiek en/of digitaal), een peer-to-peer aanpak en stap-voor-stap begeleiding bij je Pro-Q-Kine-portfolio.",
   "priceInschrijving": "810",
   "pricePremie": "2.550",
-  "date1": "4 mrt 2026",
-  "date2": "6 mei 2026",
-  "date3": "17 jun 2026",
-  "date4": "16 sep 2026",
-  "date5": "4 nov 2026"
+  "date1": "di 9 mrt 2027",
+  "date2": "di 11 mei 2027",
+  "date3": "di 8 jun 2027",
+  "date4": "di 21 sep 2027",
+  "date5": "di 9 nov 2027"
 };
 const ACCENT_INK = {
   "#3ecfb2": "#0f5e50",
@@ -1850,20 +1889,20 @@ const TOPICS = [{
   desc: "Veilig en precies manipuleren van de cervicale en thoracale wervelzuil, van screening tot techniek.",
   ne: 8
 }, {
-  topic: "Personal finance for physios",
-  desc: "Grip op je financi\u00ebn als zelfstandige kinesitherapeut: structuur, pensioen en beleggen.",
+  topic: "BPPV & duizeligheid",
+  desc: "Duizeligheid uitvragen, BPPV herkennen en behandelen met de juiste repositiemanoeuvres.",
+  ne: 8
+}, {
+  topic: "Hoge cervicale wervelzuil & hoofdpijn",
+  desc: "Onderzoek en behandeling van de hoge nek bij cervicogene hoofdpijn, met aandacht voor veiligheid.",
   ne: 8
 }, {
   topic: "Manuele Therapie Refresher: Lx en extremiteiten",
   desc: "Onderzoek en manipulatie van de lage rug, het bekken en de extremiteiten.",
   ne: 8
 }, {
-  topic: "(Sport)voeding: gezondheid en prestatie",
-  desc: "Voeding in functie van gezondheid, herstel en prestatie.",
-  ne: 8
-}, {
-  topic: "Communicatie & pati\u00ebnteneducatie bij chronische pijn",
-  desc: "Communiceren en eduqueren bij chronische pijn.",
+  topic: "Organisatie van de praktijk",
+  desc: "Je praktijk efficiënt, kwaliteitsvol en in regel met de regelgeving organiseren.",
   ne: 8
 }];
 function App() {
