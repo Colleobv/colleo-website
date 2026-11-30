@@ -670,6 +670,19 @@ p { margin: 0; text-wrap: pretty; }
 .form-privacy { font-size: 0.82rem; color: var(--muted, #6b7280); margin-top: 12px; line-height: 1.5; }
 .form-privacy a { text-decoration: underline; }
 </style>
+<style id="colleo-usermenu-css">
+.user-chip { position: relative; cursor: pointer; border-radius: 999px; padding: 4px 6px 4px 12px; border: 1px solid transparent; transition: border-color .15s, background .15s; background: none; font: inherit; }
+.user-chip:hover, .user-chip[aria-expanded="true"] { border-color: var(--hairline); background: var(--surface); }
+.user-chip .caret { width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); margin: -4px 4px 0 2px; }
+.umenu { position: absolute; right: 0; top: calc(100% + 8px); min-width: 230px; background: var(--surface); border: 1px solid var(--hairline-soft); border-radius: 14px; box-shadow: var(--shadow-md); padding: 6px; display: none; z-index: 60; text-align: left; }
+.user-chip[aria-expanded="true"] .umenu { display: block; }
+.umenu .uh { padding: 10px 12px 8px; border-bottom: 1px solid var(--hairline-soft); margin-bottom: 4px; }
+.umenu .uh b { display: block; color: var(--navy); font-size: 0.95rem; }
+.umenu .uh span { font-size: 0.8rem; color: var(--muted); }
+.umenu a, .umenu button { display: block; width: 100%; text-align: left; padding: 9px 12px; border-radius: 9px; font: inherit; font-size: 0.92rem; color: var(--navy); background: none; border: 0; cursor: pointer; }
+.umenu a:hover, .umenu button:hover { background: var(--bg-2); }
+.umenu .sep { height: 1px; background: var(--hairline-soft); margin: 4px 0; }
+</style>
 </head>
 <body>
 <header class="ptop">
@@ -1099,6 +1112,27 @@ if (Colleo.requireAuth()) {
 
   renderQuiz(); renderStatus(); renderNav();
 }
+</script>
+<script id="colleo-usermenu">
+(function () {
+  var chip = document.querySelector('.user-chip'); if (!chip || !window.Colleo) return;
+  var u = Colleo.getUser() || {};
+  chip.setAttribute('role', 'button'); chip.setAttribute('tabindex', '0'); chip.setAttribute('aria-haspopup', 'true'); chip.setAttribute('aria-expanded', 'false');
+  chip.insertAdjacentHTML('beforeend', '<span class="caret" aria-hidden="true"></span><div class="umenu" role="menu">' +
+    '<div class="uh"><b></b><span></span></div>' +
+    '<a href="profiel.html#gegevens" role="menuitem">Mijn gegevens</a>' +
+    '<a href="profiel.html#wachtwoord" role="menuitem">Wachtwoord wijzigen</a>' +
+    '<a href="profiel.html#voorkeuren" role="menuitem">Voorkeuren</a>' +
+    '<a href="portaal.html" role="menuitem">Mijn traject</a>' +
+    '<div class="sep"></div><button type="button" data-logout role="menuitem">Uitloggen</button></div>');
+  chip.querySelector('.uh b').textContent = u.name || 'Cursist';
+  chip.querySelector('.uh span').textContent = u.email || '';
+  function set(open) { chip.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+  chip.addEventListener('click', function (e) { if (e.target.closest('.umenu a, .umenu button')) return; set(chip.getAttribute('aria-expanded') !== 'true'); });
+  chip.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); set(chip.getAttribute('aria-expanded') !== 'true'); } if (e.key === 'Escape') set(false); });
+  document.addEventListener('click', function (e) { if (!chip.contains(e.target)) set(false); });
+  chip.querySelector('[data-logout]').addEventListener('click', function () { Colleo.logout(); location.href = 'login.html'; });
+})();
 </script>
 <script id="colleo-nav-js">
 (function () {
