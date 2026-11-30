@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Colleo — Handleiding: cursusevaluatie invullen</title>
+<title>Colleo — Handleiding: Cursusevaluatie invullen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -502,8 +502,7 @@ p { margin: 0; text-wrap: pretty; }
 .form-privacy { font-size: 0.82rem; color: var(--muted, #6b7280); margin-top: 12px; line-height: 1.5; }
 .form-privacy a { text-decoration: underline; }
 </style>
-<style id="handleiding">
-.g-hero { padding-top: clamp(28px, 4vw, 48px); padding-bottom: 8px; max-width: 860px; }
+<style id="handleiding">.g-hero { padding-top: clamp(28px, 4vw, 48px); padding-bottom: 8px; max-width: 860px; }
 .g-back { display: flex; width: fit-content; align-items: center; gap: 6px; font-weight: 600; color: var(--accent-ink); font-size: 0.95rem; margin-bottom: 18px; }
 .g-hero h1 { font-size: clamp(2rem, 4vw, 2.8rem); }
 .g-hero .lede { margin-top: 12px; }
@@ -517,13 +516,22 @@ p { margin: 0; text-wrap: pretty; }
 .g-num { width: 40px; height: 40px; border-radius: 12px; background: var(--navy); color: #fff; font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; display: grid; place-items: center; }
 .g-body h3 { font-size: 1.2rem; color: var(--navy); }
 .g-body p { margin-top: 6px; color: var(--ink); line-height: 1.55; }
-.g-body p a { color: var(--accent-ink); text-decoration: underline; }
 .g-warn { display: block; margin-top: 10px; padding: 9px 12px; border-left: 3px solid #e63946; background: #fdf0f1; border-radius: 6px; font-size: 0.92rem; }
 .g-shot { display: block; margin-top: 14px; border-radius: 12px; overflow: hidden; border: 1px solid var(--hairline-soft); box-shadow: var(--shadow-sm); }
 .g-shot img { display: block; width: 100%; height: auto; }
+.g-example { max-width: 860px; margin: 6px 0 18px; padding: 20px 22px; border-radius: 14px; border: 1px dashed color-mix(in srgb, var(--accent) 60%, var(--hairline)); background: var(--surface); }
+.g-ex-h { font-family: var(--font-display); font-weight: 700; color: var(--navy); font-size: 1.1rem; margin-bottom: 10px; }
+.g-example dl { display: grid; grid-template-columns: 170px 1fr; gap: 8px 16px; margin: 0; font-size: 0.95rem; }
+.g-example dt { font-weight: 700; color: var(--accent-ink); }
+.g-example dd { margin: 0; color: var(--ink); }
 .g-done { max-width: 860px; margin-top: 10px; padding: 18px 20px; border-radius: 14px; background: var(--bg-2); }
-@media (max-width: 620px) { .g-step { grid-template-columns: 1fr; gap: 10px; } }
-@media print { .nav, .footer, .g-actions, .g-back { display: none; } .g-step { break-inside: avoid; } }
+.g-done a { color: var(--accent-ink); font-weight: 600; }
+.g-more { max-width: 860px; margin-top: 22px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.g-more .ol { width: 100%; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+.g-more a { padding: 7px 13px; border-radius: 999px; border: 1px solid var(--hairline); font-size: 0.9rem; font-weight: 600; color: var(--navy); }
+.g-more a:hover { border-color: var(--accent); }
+@media (max-width: 620px) { .g-step { grid-template-columns: 1fr; gap: 10px; } .g-example dl { grid-template-columns: 1fr; gap: 2px; } .g-example dd { margin-bottom: 8px; } }
+@media print { .nav, .footer, .g-actions, .g-back, .g-more { display: none; } .g-step { break-inside: avoid; } }
 </style>
 </head>
 <body>
@@ -537,9 +545,7 @@ p { margin: 0; text-wrap: pretty; }
       <a href="index.html#aanpak">Aanpak</a>
       <a href="contact.html">Contact</a>
     </div>
-    <div class="nav-cta">
-      <a class="btn btn-primary" href="portaal.html">Mijn portaal</a>
-    </div>
+    <div class="nav-cta"><a class="btn btn-primary" href="portaal.html">Mijn portaal</a></div>
   </div>
 </nav>
 
@@ -548,11 +554,11 @@ p { margin: 0; text-wrap: pretty; }
   <span class="eyebrow">Handleiding Pro-Q-Kine</span>
   <h1>Cursusevaluatie invullen</h1>
   <p class="lede">Na elke avondsessie en elke peer review, fysiek of online, vul je in je Pro-Q-Kine-portfolio een korte cursusevaluatie in. Het duurt maar een paar minuten.</p>
-  <div class="g-for"><span>40 navormingseenheden</span><span>Peer review vrij thema</span><span>Peer review vast thema</span></div>
-  <div class="g-key"><b>Belangrijk:</b> pas als je de evaluatie hebt ingevuld, worden de punten van die cursus of peer review aan je portfolio toegekend. Doe dit dus na <b>elke</b> sessie.</div>
+  <div class="g-for"><span>Elk jaar</span><span>40 navormingseenheden</span><span>Peer review vrij thema</span><span>Peer review vast thema</span></div>
+  <div class="g-key"><b>Belangrijk:</b> Pas als je de evaluatie hebt ingevuld, worden de punten van die cursus of peer review aan je portfolio toegekend. Doe dit dus na <b>elke</b> sessie.</div>
   <div class="g-actions">
     <a class="btn btn-accent" href="https://www.pe-online.org" target="_blank" rel="noopener">Open Pro-Q-Kine</a>
-    <a class="btn btn-ghost" href="handleidingen/cursusevaluatie/colleo-cursusevaluatie-invullen.pdf" download>Download als pdf</a>
+    <a class="btn btn-ghost" href="handleidingen/cursusevaluatie/colleo-cursusevaluatie.pdf" download>Download als pdf</a>
   </div>
 </header>
 
@@ -563,7 +569,7 @@ p { margin: 0; text-wrap: pretty; }
       <div class="g-num">1</div>
       <div class="g-body">
         <h3>Ga naar het tabblad Evaluaties</h3>
-        <p>Log in op <a href="https://www.pe-online.org" target="_blank" rel="noopener">Pro-Q-Kine (pe-online.org)</a> en klik bovenaan op het tabblad <b>Evaluaties</b>.</p>
+        <p>Log in op Pro-Q-Kine (pe-online.org) en klik bovenaan op het tabblad <b>Evaluaties</b>.</p>
         <a class="g-shot" href="handleidingen/cursusevaluatie/stap1.jpg" target="_blank" rel="noopener"><img src="handleidingen/cursusevaluatie/stap1.jpg" alt="Screenshot stap 1: Ga naar het tabblad Evaluaties" loading="lazy" /></a>
       </div>
     </li>
@@ -579,7 +585,7 @@ p { margin: 0; text-wrap: pretty; }
       <div class="g-num">3</div>
       <div class="g-body">
         <h3>Klik op Invullen</h3>
-        <p>In de bovenste tabel staan de evaluaties die je nog moet invullen. Klik bij je laatst gevolgde cursus of peer review op <b>Invullen</b>.<span class="g-warn">Klik niet op <b>Niet aanwezig</b>, tenzij je er echt niet was. Dan krijg je geen punten.</span></p>
+        <p>In de bovenste tabel staan de evaluaties die je nog moet invullen. Klik bij je laatst gevolgde cursus of peer review op <b>Invullen</b>.<span class='g-warn'>Klik niet op <b>Niet aanwezig</b>, tenzij je er echt niet was. Dan krijg je geen punten.</span></p>
         <a class="g-shot" href="handleidingen/cursusevaluatie/stap3.jpg" target="_blank" rel="noopener"><img src="handleidingen/cursusevaluatie/stap3.jpg" alt="Screenshot stap 3: Klik op Invullen" loading="lazy" /></a>
       </div>
     </li>
@@ -616,10 +622,13 @@ p { margin: 0; text-wrap: pretty; }
       </div>
     </li>
   </ol>
-  <div class="g-done">Loop je vast? Mail ons op <a href="mailto:info@colleo.be" style="color:var(--accent-ink);font-weight:600">info@colleo.be</a>. Let op: we hebben geen toegang tot jouw Pro-Q-Kine-portfolio, dus het invullen doe je zelf.</div>
+  
+  <div class="g-done">Loop je vast? Mail ons op <a href="mailto:info@colleo.be">info@colleo.be</a>. Let op: we hebben geen toegang tot jouw Pro-Q-Kine-portfolio, dus het invullen doe je zelf.</div>
+  <div class="g-more"><div class="ol">Andere handleidingen</div><a href="handleiding-verbetertraject.html">Verbetertraject invullen</a><a href="handleiding-evaluatie-verbetertraject.html">Evaluatie van het verbetertraject</a><a href="handleiding-checklist-praktijk.html">Checklist 'Praktijk' invullen</a><a href="handleiding-patientenbevraging.html">Patiëntenbevraging invullen</a></div>
   </div>
 </section>
 
+<!-- footer -->
 <footer class="footer">
   <div class="wrap footer-inner">
     <a class="brand" href="index.html"><span class="dot">C</span>Colleo</a>

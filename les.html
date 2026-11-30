@@ -743,21 +743,21 @@ window.Colleo = (function () {
   const KEY = "colleo_progress_v1";
   const AUTH = "colleo_auth_v1";
 
-  // praktische info (uit jaarplan 2026)
+  // praktische info (uit jaarplan 2027)
   const meta = {
-    year: 2026,
+    year: 2027,
     doors: "18u30",
-    time: "19u00 – ±22u00",
-    duration: "3 – 3,5 uur",
+    time: "19u00 – 22u00",
+    duration: "3 uur",
     location: "Putte — Kine Hud of Bodyworld",
-    format: "Fysiek of digitaal (opnames herbekijkbaar)",
+    format: "Fysiek in Putte of live online",
     price: "810",
     premie: "2.550",
   };
 
-  // ── curriculum: 5 avondsessies, elk 8 punten = 40 punten (jaarplan 2026) ──
+  // ── curriculum: 5 avondsessies, elk 8 punten = 40 punten (jaarplan 2027) ──
   const curriculum = [
-    { id: 1, topic: "Manuele Therapie Refresher: Cx en Tx", ne: 8, date: "4 mrt 2026", dur: "3 – 3,5u", format: "Fysiek/digitaal",
+    { id: 1, topic: "Manuele Therapie Refresher: Cx en Tx", ne: 8, date: "di 9 mrt 2027", dur: "19u – 22u", format: "Fysiek of live online",
       desc: "Veilig en precies manipuleren van de cervicale en thoracale wervelzuil, van screening tot techniek.",
       lessons: ["Rode vlaggen & veiligheid", "3D-onderzoek: upslope en downslope", "7 kerntechnieken Cx en Tx"],
       materials: ["Slides — MT Refresher Cx/Tx (PDF)", "Techniekenhandout (PDF)", "Red flags checklist (PDF)"],
@@ -766,16 +766,25 @@ window.Colleo = (function () {
         { q: "Waarvoor staat een 'refresher' in dit kader?", a: ["Een volledig nieuwe opleiding", "Het opfrissen en verdiepen van bestaande kennis", "Enkel theorie zonder praktijk"], correct: 1 },
         { q: "Hoeveel punten levert deze sessie op?", a: ["4", "8", "12"], correct: 1 },
       ] },
-    { id: 2, topic: "Personal finance for physios", ne: 8, date: "6 mei 2026", dur: "3 – 3,5u", format: "Fysiek/digitaal",
-      desc: "Grip op je financiën als zelfstandige kinesitherapeut: structuur, pensioen en beleggen.",
-      lessons: ["Eenmanszaak of BV", "Pensioen: VAPZ, POZ en IPT", "Beleggen: buffer, ETF's en vastgoed"],
-      materials: ["Slides — Personal finance (PDF)", "Fiscale checklist (PDF)", "Budgetsjabloon (XLSX)"],
+    { id: 2, topic: "BPPV & duizeligheid", ne: 8, date: "di 11 mei 2027", dur: "19u – 22u", format: "Fysiek of live online",
+      desc: "Duizeligheid uitvragen, BPPV herkennen en behandelen met de juiste repositiemanoeuvres.",
+      lessons: ["Duizeligheid uitvragen en rode vlaggen", "Diagnostische testen per kanaal", "Repositiemanoeuvres in de praktijk"],
+      materials: ["Slides — BPPV & duizeligheid (PDF)", "Voorbereidende artikels (PDF)", "Schema repositiemanoeuvres (PDF)"],
       quiz: [
-        { q: "Waarom is financiële kennis relevant voor een kinesitherapeut?", a: ["Het is enkel voor boekhouders", "Als zelfstandige bepaal je mee je eigen rendabiliteit", "Het heeft geen invloed op je praktijk"], correct: 1 },
-        { q: "Wat is een beroepskost?", a: ["Een privé-uitgave", "Een uitgave nodig voor je beroep, fiscaal aftrekbaar", "Een boete"], correct: 1 },
-        { q: "Wat is een gezonde financiële gewoonte?", a: ["Alles op één rekening laten staan", "Periodiek reserveren voor belastingen en pensioen", "Nooit budgetteren"], correct: 1 },
+        { q: "Welke test gebruik je om BPPV van het achterste kanaal op te sporen?", a: ["Dix-Hallpike", "Lachman", "Thomas-test"], correct: 0 },
+        { q: "Wat doe je bij duizeligheid met neurologische uitvalsverschijnselen?", a: ["Meteen een repositiemanoeuvre uitvoeren", "Doorverwijzen", "Rust adviseren en afwachten"], correct: 1 },
+        { q: "Hoeveel punten levert deze sessie op?", a: ["4", "8", "12"], correct: 1 },
       ] },
-    { id: 3, topic: "Manuele Therapie Refresher: Lx en extremiteiten", ne: 8, date: "17 jun 2026", dur: "3 – 3,5u", format: "Fysiek/digitaal",
+    { id: 3, topic: "Hoge cervicale wervelzuil & hoofdpijn", ne: 8, date: "di 8 jun 2027", dur: "19u – 22u", format: "Fysiek of live online",
+      desc: "Onderzoek en behandeling van de hoge nek bij cervicogene hoofdpijn, met aandacht voor veiligheid.",
+      lessons: ["Hoofdpijntypes onderscheiden", "Onderzoek van de hoge cervicale wervelzuil", "Behandeling: manueel en actief"],
+      materials: ["Slides — Hoge cervicale wervelzuil & hoofdpijn (PDF)", "Voorbereidende artikels (PDF)", "Techniekenhandout (PDF)"],
+      quiz: [
+        { q: "Welke test is typisch bij het onderzoek van cervicogene hoofdpijn?", a: ["Flexie-rotatietest", "Straight leg raise", "Hawkins-Kennedy"], correct: 0 },
+        { q: "Wat hoort altijd vooraf te gaan aan behandeling van de hoge nek?", a: ["Screening op rode vlaggen", "Maximale manipulatie", "Niets"], correct: 0 },
+        { q: "Hoeveel punten levert deze sessie op?", a: ["4", "8", "12"], correct: 1 },
+      ] },
+    { id: 4, topic: "Manuele Therapie Refresher: Lx en extremiteiten", ne: 8, date: "di 21 sep 2027", dur: "19u – 22u", format: "Fysiek of live online",
       desc: "Onderzoek en manipulatie van de lage rug, het bekken en de extremiteiten.",
       lessons: ["Rode vlaggen rug, bekken & extremiteiten", "Klinisch onderzoek & SIG-cluster", "12 kerntechnieken"],
       materials: ["Slides — MT Refresher Lx & extremiteiten (PDF)", "Techniekenhandout (PDF)", "Oefenschema (PDF)"],
@@ -784,28 +793,19 @@ window.Colleo = (function () {
         { q: "Manuele therapie werkt het best:", a: ["Als losstaande passieve behandeling", "Gecombineerd met actieve oefentherapie", "Enkel bij acute fase"], correct: 1 },
         { q: "Welke regio's komen in deze sessie aan bod?", a: ["Enkel de nek", "Lumbale wervelzuil en extremiteiten", "Enkel de schouder"], correct: 1 },
       ] },
-    { id: 4, topic: "(Sport)voeding: gezondheid en prestatie", ne: 8, date: "16 sep 2026", dur: "3 – 3,5u", format: "Fysiek/digitaal",
-      desc: "Voeding in functie van gezondheid, herstel en prestatie.",
-      lessons: ["Energiesystemen & macronutriënten", "Voeding en herstel", "Praktische adviezen voor patiënten"],
-      materials: ["Slides — (Sport)voeding (PDF)", "Voedingsrichtlijnen (PDF)", "Praktische adviesgids (PDF)"],
+    { id: 5, topic: "Organisatie van de praktijk", ne: 8, date: "di 9 nov 2027", dur: "19u – 22u", format: "Fysiek of live online",
+      desc: "Je praktijk efficiënt, kwaliteitsvol en in regel met de regelgeving organiseren.",
+      lessons: ["Regelgeving en administratie", "Kwaliteit en dossiervoering", "Praktische tools voor je werking"],
+      materials: ["Slides — Organisatie van de praktijk (PDF)", "Voorbereidende artikels (PDF)", "Checklist praktijkorganisatie (PDF)"],
       quiz: [
-        { q: "Welke rol speelt voeding bij revalidatie?", a: ["Geen enkele", "Ondersteunt herstel en weefselopbouw", "Vertraagt herstel"], correct: 1 },
-        { q: "Wat is een kerntaak binnen ons beroep?", a: ["Patiënten correct doorverwijzen en adviseren binnen je competenties", "Diëten voorschrijven als arts", "Voeding negeren"], correct: 0 },
-        { q: "Macronutriënten zijn:", a: ["Vitaminen en mineralen", "Koolhydraten, eiwitten en vetten", "Enkel water"], correct: 1 },
-      ] },
-    { id: 5, topic: "Communicatie & patiënteneducatie bij chronische pijn", ne: 8, date: "4 nov 2026", dur: "3 – 3,5u", format: "Fysiek/digitaal",
-      desc: "Communiceren en eduqueren bij chronische pijn.",
-      lessons: ["Pijnneurowetenschap", "Motiverende gespreksvoering", "Patiënteneducatie in de praktijk"],
-      materials: ["Slides — Communicatie & pijneducatie (PDF)", "Gespreksgids (PDF)", "Educatiemateriaal patiënt (PDF)"],
-      quiz: [
-        { q: "Wat toont moderne pijneducatie aan patiënten?", a: ["Pijn = altijd weefselschade", "Pijn is complex en niet gelijk aan schade", "Pijn moet genegeerd worden"], correct: 1 },
-        { q: "Wat kenmerkt motiverende gespreksvoering?", a: ["De patiënt overtuigen met autoriteit", "Samen met de patiënt motivatie tot verandering versterken", "Enkel instructies geven"], correct: 1 },
-        { q: "Patiënteneducatie werkt het best:", a: ["Los van behandeling", "Geïntegreerd in actieve revalidatie", "Enkel via folders"], correct: 1 },
+        { q: "Waarom is goede dossiervoering belangrijk?", a: ["Enkel voor de boekhouding", "Voor kwaliteit, continuïteit van zorg en regelgeving", "Het is niet nodig"], correct: 1 },
+        { q: "Wat helpt om je praktijk efficiënt te organiseren?", a: ["Vaste afspraken en goede tools", "Alles ad hoc oplossen", "Geen planning"], correct: 0 },
+        { q: "Hoeveel punten levert deze sessie op?", a: ["4", "8", "12"], correct: 1 },
       ] },
   ];
 
   // ── accreditatieperiode 2025–2027 ──
-  const period = { start: 2025, end: 2027, current: 2026, years: [2025, 2026, 2027] };
+  const period = { start: 2025, end: 2027, current: 2027, years: [2025, 2026, 2027] };
   const REQUIRED_NE = 40;
 
   // ── jaarcriteria: ELK kalenderjaar opnieuw te behalen (vóór 31 dec) ──
@@ -825,7 +825,7 @@ window.Colleo = (function () {
   // ── periodecriteria: éénmalig per periode 2025–2027 (ten laatste 31 dec 2027) ──
   const periodecriteria = [
     { id: "checklist", label: "Checklist 'Praktijk' invullen", type: "check", by: "zelf",
-      help: "Doe je zelf, één keer per periode 2025–2027. Je vindt de checklist in je Pro-Q-Kine-portfolio (tabblad Evaluaties → Checklist 'Praktijk'). Wil je je premie voor 2026, vul de checklist dan uiterlijk in 2026 in. Wij bezorgen je een handleiding." },
+      help: "Doe je zelf, één keer per periode 2025–2027. Je vindt de checklist in je Pro-Q-Kine-portfolio (tabblad Evaluaties → Checklist 'Praktijk'). Nog niet gedaan? 2027 is het laatste jaar van de periode. Wij bezorgen je een handleiding." },
     { id: "patienten", label: "10 patiëntenbevragingen", type: "count", target: 10, by: "zelf",
       help: "Doe je zelf, één keer per periode 2025–2027. Via je Pro-Q-Kine-portfolio (tabblad Evaluaties → Patiëntenbevraging) nodig je patiënten uit met hun e-mailadres. Je hebt minstens 10 ingevulde bevragingen nodig. Tip: ook behandelde familieleden of vrienden mogen de bevraging invullen." },
   ];
