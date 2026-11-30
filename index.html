@@ -337,6 +337,16 @@ a.prog-row:hover .more { text-decoration: underline; }
   width: 100%; padding: 13px 15px; border-radius: var(--r-sm); border: 1.5px solid var(--hairline);
   font-family: inherit; font-size: 1rem; background: var(--bg); color: var(--ink); transition: border-color .15s, box-shadow .15s;
 }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.field-row.pc { grid-template-columns: 0.7fr 1.3fr; }
+@media (max-width: 460px) { .field-row, .field-row.pc { grid-template-columns: 1fr; } }
+.field-hint { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+.field-err { font-size: 0.82rem; color: #c0392b; margin-top: 6px; font-weight: 500; }
+.field.bad input { border-color: #c0392b; }
+.form-section { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--hairline); font-weight: 700; color: var(--navy); font-size: 0.95rem; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; background: var(--bg-2); padding: 5px; border-radius: var(--r-sm); }
+.seg button { border: 0; background: transparent; padding: 10px 8px; border-radius: calc(var(--r-sm) - 3px); font: inherit; font-weight: 600; font-size: 0.9rem; color: var(--muted); cursor: pointer; }
+.seg button.on { background: var(--surface); color: var(--navy); box-shadow: 0 1px 3px rgba(20,28,46,.12); }
 .field input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
 .modal .summary { margin-top: 18px; background: var(--bg-2); border-radius: var(--r-sm); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
 .modal .summary .k { color: var(--muted); font-size: 0.92rem; }
@@ -418,7 +428,7 @@ a.prog-row:hover .more { text-decoration: underline; }
 </style>
 </head>
 <body>
-<form name="inschrijving" data-netlify="true" netlify-honeypot="bot-field" hidden><input name="naam"><input name="email"><input name="riziv"><input name="bot-field"></form>
+
 <template id="__bundler_thumbnail">
 <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
 <rect width="100" height="100" fill="#1e2d4a"/>
@@ -1737,23 +1747,47 @@ function InschrijfModal({
   const [done, setDone] = useState2(false);
   const [busy, setBusy] = useState2(false);
   const [err, setErr] = useState2(false);
+  const [ftype, setFtype] = useState2("prive");
+  const [errs, setErrs] = useState2({});
   if (!open) return null;
+  const F = (name, label, {
+    hint,
+    ...p
+  } = {}) => React.createElement("div", {
+    className: "field" + (errs[name] ? " bad" : "")
+  }, React.createElement("label", {
+    htmlFor: "i-" + name
+  }, label), React.createElement("input", {
+    id: "i-" + name,
+    name: name,
+    ...p
+  }), errs[name] ? React.createElement("div", {
+    className: "field-err"
+  }, errs[name]) : hint ? React.createElement("div", {
+    className: "field-hint"
+  }, hint) : null);
   const submit = e => {
     e.preventDefault();
     setBusy(true);
     setErr(false);
-    const fd = new FormData(e.target);
-    fd.append('form-name', 'inschrijving');
-    fetch('/', {
+    setErrs({});
+    const data = Object.fromEntries(new FormData(e.target));
+    data.opleiding = "jaartraject";
+    data.factuur_type = ftype;
+    fetch('/api/inschrijving', {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/x-www-form-urlencoded'
+        'Content-Type': 'application/json'
       },
-      body: new URLSearchParams(fd).toString()
-    }).then(r => {
+      body: JSON.stringify(data)
+    }).then(r => r.json().catch(() => ({})).then(j => {
+      if (r.status === 422 && j.errors) {
+        setErrs(j.errors);
+        return;
+      }
       if (!r.ok) throw new Error(r.status);
       setDone(true);
-    }).catch(() => setErr(true)).finally(() => setBusy(false));
+    })).catch(() => setErr(true)).finally(() => setBusy(false));
   };
   const close = () => {
     setDone(false);
@@ -1779,37 +1813,91 @@ function InschrijfModal({
     className: "sub"
   }, "Volledig jaartraject — 5 avondsessies + 2 peer reviews + begeleiding."), React.createElement("form", {
     onSubmit: submit
-  }, React.createElement("div", {
-    className: "field"
-  }, React.createElement("label", null, "Naam"), React.createElement("input", {
-    name: "naam",
+  }, React.createElement("input", {
+    name: "website",
+    tabIndex: -1,
+    autoComplete: "off",
+    "aria-hidden": "true",
+    style: {
+      position: "absolute",
+      left: "-9999px",
+      width: 1,
+      height: 1,
+      opacity: 0
+    }
+  }), React.createElement("div", {
+    className: "field-row"
+  }, F("voornaam", "Voornaam", {
     required: true,
-    placeholder: "Voor- en achternaam"
-  })), React.createElement("div", {
-    className: "field"
-  }, React.createElement("label", null, "E-mailadres"), React.createElement("input", {
-    name: "email",
+    autoComplete: "given-name"
+  }), F("achternaam", "Achternaam", {
+    required: true,
+    autoComplete: "family-name"
+  })), F("email", "E-mailadres", {
     required: true,
     type: "email",
-    placeholder: "jij@praktijk.be"
-  })), React.createElement("div", {
-    className: "field"
-  }, React.createElement("label", null, "RIZIV-nummer"), React.createElement("input", {
-    name: "riziv",
+    placeholder: "jij@praktijk.be",
+    autoComplete: "email"
+  }), React.createElement("div", {
+    className: "field-row"
+  }, F("riziv", "RIZIV-nummer", {
     required: true,
-    placeholder: "0-00000-00-000"
+    placeholder: "0-00000-00-000",
+    inputMode: "numeric"
+  }), F("telefoon", "Gsm (optioneel)", {
+    type: "tel",
+    placeholder: "0470 12 34 56",
+    autoComplete: "tel"
+  })), React.createElement("div", {
+    className: "form-section"
+  }, "Facturatie"), React.createElement("div", {
+    className: "seg",
+    role: "radiogroup",
+    "aria-label": "Factuur op naam van"
+  }, React.createElement("button", {
+    type: "button",
+    role: "radio",
+    "aria-checked": ftype === "prive",
+    className: ftype === "prive" ? "on" : "",
+    onClick: () => setFtype("prive")
+  }, "Op mijn naam"), React.createElement("button", {
+    type: "button",
+    role: "radio",
+    "aria-checked": ftype === "onderneming",
+    className: ftype === "onderneming" ? "on" : "",
+    onClick: () => setFtype("onderneming")
+  }, "Op mijn onderneming")), ftype === "onderneming" && React.createElement(React.Fragment, null, F("bedrijf", "Naam onderneming of vennootschap", {
+    required: true,
+    placeholder: "bv. Kinepraktijk Peeters BV",
+    autoComplete: "organization"
+  }), F("ondernemingsnr", "Ondernemingsnummer", {
+    required: true,
+    placeholder: "0123.456.749",
+    hint: "Met een ondernemingsnummer krijg je de factuur via Peppol."
+  })), F("straat", ftype === "onderneming" ? "Straat en nr. (maatschappelijke zetel)" : "Straat en nr.", {
+    required: true,
+    autoComplete: "street-address"
+  }), React.createElement("div", {
+    className: "field-row pc"
+  }, F("postcode", "Postcode", {
+    required: true,
+    inputMode: "numeric",
+    autoComplete: "postal-code"
+  }), F("gemeente", "Gemeente", {
+    required: true,
+    autoComplete: "address-level2"
   })), React.createElement("div", {
     className: "summary"
   }, React.createElement("span", {
     className: "k"
-  }, "Inschrijving (incl. btw)"), React.createElement("span", {
+  }, "Inschrijving"), React.createElement("span", {
     className: "v"
   }, euro2(prices.inschrijving))), err && React.createElement("p", {
     style: {
       color: "#c0392b",
       marginTop: 12
     }
-  }, "Er ging iets mis. Probeer opnieuw of mail ons."), React.createElement("button", {
+  }, Object.keys(errs).length ? "" : "Er ging iets mis. Probeer opnieuw of mail ons op info@colleo.be."), React.createElement("button", {
     className: "btn btn-primary btn-block",
     type: "submit",
     disabled: busy,

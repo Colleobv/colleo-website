@@ -30,3 +30,12 @@ Tips:
 - Campagnes meten: voeg `?bron=…` toe aan links, bv. `colleo.be?bron=nieuwsbrief` of `?bron=qr` op de QR-code.
 - Eigen bezoeken uitsluiten: vink onderaan het dashboard "Mijn bezoeken niet meetellen" aan (per toestel/browser).
 - Eigen gebeurtenis meten vanuit een pagina: `colleoTrack('naam', 'label', getal)`.
+
+## Inschrijvingen en beheerportaal
+
+- Het inschrijfformulier op de homepagina stuurt naar `functions/api/inschrijving.js`, dat alles bewaart in de D1-database van de statistieken (`STATS_DB`, tabel `inschrijving`, wordt automatisch aangemaakt). Velden: voornaam, achternaam, e-mail, RIZIV, gsm, factuur op eigen naam of onderneming (naam + ondernemingsnummer met controle), adres.
+- **Beheer: colleo.be/beheer.** Log in via colleo.be/login met `info@colleo.be` en het beheerwachtwoord. Overzicht van alle inschrijvingen, status (nog niet betaald / betaald / geannuleerd), notities en export naar CSV.
+- **Eenmalig instellen in Cloudflare:** Settings → Variables and Secrets → `ADMIN_PASSWORD` (Secret) = beheerwachtwoord. Nooit in de code zetten: deze repository is openbaar. Optioneel `ADMIN_EMAIL` als het beheeradres ooit wijzigt.
+- Code: `functions/api/_app.js` (database, login, controles), `login.js`, `logout.js`, `beheer.js`, `beheer.html`.
+- Cursistenaccounts bestaan nog niet: andere e-mailadressen komen voorlopig in het prototype-portaal (gegevens enkel in de browser).
+- De prijs wordt op de server bepaald (`OPLEIDINGEN` in `_app.js`), niet in de browser. Btw: Colleo valt voorlopig onder de vrijstelling voor kleine ondernemingen; bij overschrijding van € 25.000 omzet moet dit aangepast worden (prijsvermelding en factuur).
