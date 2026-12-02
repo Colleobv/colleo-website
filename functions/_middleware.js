@@ -3,7 +3,11 @@
 // ELEARNING_PASSWORD = apart wachtwoord voor deelnemers: geeft enkel toegang tot de e-learning(s) in ELEARNING.
 // Wie het sitewachtwoord heeft, kan ook de e-learning openen.
 
-import { appDb, currentUser, heeftToegang, isAdmin, cursistInfo, ELEARNINGS } from "./api/_app.js";
+import { appDb, currentUser, heeftToegang, isAdmin, cursistInfo, ELEARNINGS, eindeJaar } from "./api/_app.js";
+
+// Groep 2026 (Voki Doki): het gedeelde e-learningwachtwoord werkt tot en met 31 december 2026 (23u59, Brusselse tijd).
+// Daarna kan de e-learning enkel nog met een Colleo-account dat toegang heeft (gekocht of gekozen in het jaartraject).
+const EINDE_GROEP_2026 = eindeJaar(2026);
 
 const COOKIE = "colleo_gate";
 const ELEARN_COOKIE = "colleo_elearn";
@@ -61,6 +65,7 @@ function esc(s) {
 const TEXT = {
   site: { title: "Colleo — Binnenkort online", h1: "Binnenkort online", intro: "Onze website wordt nog afgewerkt. Heb je een toegangswachtwoord gekregen? Log dan hieronder in." },
   elearning: { title: "Colleo — E-learning Complexe pijn", h1: "E-learning Complexe pijn", intro: "Log in met het wachtwoord dat je van Colleo kreeg om de e-learning te starten." },
+  afgesloten: { title: "Colleo — E-learning afgesloten", h1: "Deze toegang is afgesloten", intro: "De toegang tot de e-learnings voor de groep 2026 liep tot en met 31 december 2026. Wil je de e-learning opnieuw volgen? Schrijf je in voor het jaarprogramma of koop de e-learning apart op colleo.be." },
 };
 
 function loginPage(next, message, status, realm = "site") {
@@ -101,14 +106,14 @@ function loginPage(next, message, status, realm = "site") {
     <div class="brand"><span class="dot"></span>Colleo</div>
     <h1>${t.h1}</h1>
     <p>${t.intro}</p>
-    <form method="post" action="/__login">
+    ${realm === "afgesloten" ? `<p class="foot"><a href="/elearnings">Bekijk de e-learnings</a> · <a href="/login">Inloggen met je Colleo-account</a></p>` : `<form method="post" action="/__login">
       <input type="hidden" name="next" value="${esc(next)}">
       <input type="hidden" name="realm" value="${realm}">
       <label for="pw">Wachtwoord</label>
       <input id="pw" name="password" type="password" autocomplete="current-password" required autofocus>
       <button type="submit">Inloggen</button>
       ${message ? `<p class="err" role="alert">${esc(message)}</p>` : ""}
-    </form>
+    </form>`}
     ${realm === "elearning" ? `<p class="foot">Heb je een Colleo-account? <a href="/login?next=${encodeURIComponent(next)}">Log in met je e-mailadres</a>.</p>` : ""}
     <p class="foot">Vragen? Mail ons op <a href="mailto:info@colleo.be">info@colleo.be</a>.</p>
   </main>
@@ -158,7 +163,7 @@ async function gate(request, password, elearnPassword, next, env) {
       if (siteToken && (await token(given)) === siteToken) {
         return new Response(null, { status: 303, headers: { Location: dest, "Set-Cookie": setCookie(COOKIE, siteToken) } });
       }
-      if (realm === "elearning" && elearnToken && (await token(given, "colleo-elearn-v1")) === elearnToken) {
+      if (realm === "elearning" && Date.now() <= EINDE_GROEP_2026 && elearnToken && (await token(given, "colleo-elearn-v1")) === elearnToken) {
         return new Response(null, { status: 303, headers: { Location: dest, "Set-Cookie": setCookie(ELEARN_COOKIE, elearnToken) } });
       }
     }
@@ -174,7 +179,11 @@ async function gate(request, password, elearnPassword, next, env) {
     if (user && d && (!item || (await heeftToegang(d, user, item)))) return metCursist(await next(), await cursistInfo(d, user));
     if (hasSite || (await isAdmin(request, env))) return withNoindex(); // team: voorbeeldweergave
     if (item && ELEARNING.some((re) => re.test(path))) {
-      // huidige groep 2026: gedeeld e-learningwachtwoord blijft werken
+      // groep 2026: gedeeld e-learningwachtwoord werkt tot en met 31 december 2026, daarna niet meer
+      if (Date.now() > EINDE_GROEP_2026) {
+        if (user) return new Response(null, { status: 303, headers: { Location: "/portaal?geen=" + item } });
+        return loginPage(path + url.search, "", 403, "afgesloten");
+      }
       if (!elearnPassword || hasElearn) return withNoindex();
       return loginPage(path + url.search, "", 401, "elearning");
     }
