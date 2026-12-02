@@ -58,7 +58,7 @@ const SCHEMA = [
   )`,
 ];
 // Kolommen die later bijkwamen (ALTER faalt als de kolom al bestaat; dat is ok).
-const MIGRATIES = [`ALTER TABLE inschrijving ADD COLUMN keuze TEXT`];
+const MIGRATIES = [`ALTER TABLE inschrijving ADD COLUMN keuze TEXT`, `ALTER TABLE inschrijving ADD COLUMN betaalwijze TEXT`, `ALTER TABLE inschrijving ADD COLUMN mededeling TEXT`];
 
 let ready = false;
 export async function appDb(env) {
@@ -89,7 +89,7 @@ export const MAX_ELEARNING_NE = 24; // Pro-Q-Kine: maximum via e-learning per ja
 export const PRIJS = { jaartraject: 850, elearning: 150, sessie: 195 };
 
 export const ELEARNINGS = {
-  finance: { naam: "Organisatie van de praktijk", ne: 10, pad: "/elearning-finance" },
+  finance: { naam: "Organisatie van de praktijk – personal finance", ne: 10, pad: "/elearning-finance" },
   voeding: { naam: "Voeding in sport, revalidatie en herstel", ne: 10, pad: "/elearning-voeding" },
   pijn: { naam: "Complexe pijn: begrijpen en in beweging brengen", ne: 8, pad: "/elearning-pijn" },
 };
@@ -99,7 +99,7 @@ export const SESSIES = {
   2: { naam: "BPPV, duizeligheid & Ucx-hoofdpijn", datum: "di 11 mei 2027", ne: 8 },
   3: { naam: "Oefentherapie onderste lidmaat", datum: "di 8 juni 2027", ne: 8 },
   4: { naam: "Manuele Therapie Refresher: Lx en extremiteiten", datum: "di 21 september 2027", ne: 8 },
-  5: { naam: "Organisatie van de praktijk", datum: "di 9 november 2027", ne: 8, enkelOnline: true },
+  5: { naam: "Organisatie van de praktijk – boekhouding", datum: "di 9 november 2027", ne: 8, enkelOnline: true },
 };
 export const VORMEN = { fysiek: "Fysiek in Putte", online: "Live online (webinar)" };
 

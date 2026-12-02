@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Colleo — Je betaling</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#1e2d4a; --accent:#3ecfb2; --accent-ink:#0f5e50; --bg:#f7f3ec; --surface:#fff; --ink:#1b2436; --muted:#5b6577; --hairline:rgba(30,45,74,.14); --danger:#b42318; }
+  * { box-sizing:border-box; margin:0; }
+  body { min-height:100vh; display:grid; place-items:center; padding:24px 16px; background:var(--bg); color:var(--ink); font-family:"Hanken Grotesk",system-ui,sans-serif; }
+  .card { width:100%; max-width:420px; background:var(--surface); border:1px solid var(--hairline); border-radius:22px; padding:40px 32px 32px; box-shadow:0 30px 70px -30px rgba(27,36,54,.4); }
+  .brand { font-family:"Bricolage Grotesque",Georgia,serif; font-weight:700; font-size:26px; display:flex; align-items:center; gap:10px; color:var(--navy); text-decoration:none; }
+  .brand .dot { width:30px; height:30px; border-radius:9px; background:var(--navy); color:var(--accent); display:grid; place-items:center; font-size:17px; }
+  h1 { font-family:"Bricolage Grotesque",Georgia,serif; font-weight:600; font-size:24px; margin:28px 0 8px; color:var(--navy); }
+  p { color:var(--muted); line-height:1.55; font-size:15px; }
+  label { display:block; font-weight:600; font-size:14px; margin:20px 0 8px; }
+  input { width:100%; font:inherit; font-size:16px; padding:13px 14px; border-radius:12px; border:1px solid var(--hairline); background:transparent; color:var(--ink); }
+  input:focus { outline:2px solid var(--accent); outline-offset:1px; border-color:transparent; }
+  .show { display:flex; align-items:center; gap:8px; margin-top:10px; font-size:14px; color:var(--muted); cursor:pointer; }
+  .show input { width:auto; }
+  button { width:100%; margin-top:20px; font:inherit; font-weight:600; font-size:16px; padding:13px; border:0; border-radius:999px; background:var(--navy); color:#fff; cursor:pointer; }
+  button[disabled] { opacity:.6; }
+  .err { margin-top:14px; color:var(--danger); font-size:14px; font-weight:500; }
+  .foot { margin-top:22px; font-size:14px; }
+  .foot a { color:var(--accent-ink); font-weight:600; }
+  .spin { width:22px; height:22px; border-radius:50%; border:3px solid var(--hairline); border-top-color:var(--accent); animation:sp 1s linear infinite; margin-top:22px; }
+  @keyframes sp { to { transform:rotate(360deg); } }
+  a.btnl { display:block; text-align:center; margin-top:20px; font-weight:600; padding:13px; border-radius:999px; border:1px solid var(--hairline); color:var(--navy); text-decoration:none; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <a class="brand" href="/"><span class="dot">C</span>Colleo</a>
+    <h1 id="titel">Even geduld…</h1>
+    <p id="intro">We controleren je betaling bij Mollie.</p>
+    <div class="spin" id="spin"></div>
+    <button type="button" id="opnieuw" hidden>Opnieuw betalen</button>
+    <p class="err" id="err" role="alert" hidden></p>
+    <a class="btnl" href="/">Terug naar de site</a>
+    <p class="foot">Vragen? Mail ons op <a href="mailto:info@colleo.be">info@colleo.be</a>.</p>
+  </main>
+<script>
+(function () {
+  var id = new URLSearchParams(location.search).get('id') || '';
+  var $ = function (x) { return document.getElementById(x); };
+  var n = 0;
+  function toon(titel, tekst, spin, opnieuw) {
+    $('titel').textContent = titel; $('intro').textContent = tekst;
+    $('spin').hidden = !spin; $('opnieuw').hidden = !opnieuw;
+  }
+  function check() {
+    fetch('/api/betaling?id=' + encodeURIComponent(id), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j.status === 'betaald') return toon('Bedankt, je betaling is gelukt!', 'Je inschrijving is bevestigd. Je krijgt zo meteen een e-mail met een link om je wachtwoord te kiezen en in te loggen op je portaal. De factuur volgt apart.', false, false);
+        if (j.status === 'geannuleerd') return toon('Inschrijving geannuleerd', 'Deze inschrijving is geannuleerd. Neem contact met ons op als dat niet klopt.', false, false);
+        if (j.betaling === 'failed' || j.betaling === 'canceled' || j.betaling === 'expired') return toon('Je betaling is niet gelukt', 'Je inschrijving is wel bewaard. Probeer opnieuw te betalen, of mail ons als het blijft mislukken.', false, true);
+        if (++n < 20) { toon('Even geduld…', 'We wachten nog op de bevestiging van je betaling. Dit duurt meestal maar enkele seconden.', true, false); return setTimeout(check, 3000); }
+        toon('We hebben je betaling nog niet ontvangen', 'Soms duurt de bevestiging wat langer (bv. bij een overschrijving). Je krijgt een e-mail zodra ze binnen is.', false, false);
+      })
+      .catch(function () { toon('Dat lukte niet', 'We konden je betaling niet controleren. Je krijgt een e-mail zodra ze bevestigd is.', false, false); });
+  }
+  $('opnieuw').addEventListener('click', function () {
+    $('opnieuw').disabled = true;
+    fetch('/api/betaling', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j.checkout) location.href = j.checkout; else { check(); } })
+      .catch(function () { $('err').hidden = false; $('err').textContent = 'Er ging iets mis. Mail ons op info@colleo.be.'; $('opnieuw').disabled = false; });
+  });
+  if (!id) toon('Geen inschrijving gevonden', 'Deze link is niet volledig.', false, false); else check();
+})();
+</script>
+</body>
+</html>

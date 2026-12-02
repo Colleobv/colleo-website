@@ -208,6 +208,11 @@
         '<div class="card"><h2>Per opleiding</h2><p class="sub">Actieve inschrijvingen (zonder annuleringen).</p><div class="bars">' + opHtml + "</div></div>" +
         '<div class="card"><h2>Factuur op naam van</h2><p class="sub">Bepaalt of de factuur via Peppol of per e-mail vertrekt.</p><div class="bars">' + factHtml + "</div></div>" +
       "</div>" +
+      '<div class="card" style="margin-bottom:16px"><h2>Betalingen</h2><p class="sub">' +
+        "Online (Bancontact via Mollie): " + (data.mollie ? "aan" : "nog niet ingesteld") + " · Overschrijving: " + (data.overschrijving ? "aan" : "nog niet ingesteld") + " · Facturen via Billit: " + (data.billit ? "aan" : "nog niet ingesteld") + "</p>" +
+        (data.billit ? '<button class="btn" id="bcheck" type="button">Overschrijvingen controleren in Billit</button> <button class="btn" id="bhook" type="button">Billit-melding koppelen (eenmalig)</button><div class="saved" id="bok"></div>' +
+          '<p class="meta" style="margin-top:6px">Staat de factuur in Billit op betaald, dan komt de inschrijving hier op "Betaald" en krijgt de cursist toegang en een welkomstmail. Met de eenmalige koppeling gebeurt dat vanzelf; de knop "controleren" kan altijd.</p>' : "") +
+      "</div>" +
       '<div class="card" style="margin-bottom:16px" id="pqk"></div>' +
       '<div class="card">' +
         '<div class="tools"><input type="search" id="q" placeholder="Zoek op naam, e-mail, RIZIV, onderneming…" value="' + esc(filter.q) + '">' +
@@ -221,6 +226,22 @@
     $("fo").addEventListener("change", function (e) { filter.opleiding = e.target.value; table(); });
     table();
     pqkCard();
+    function actie(naam, knop) {
+      knop.disabled = true; $("bok").textContent = "Bezig…";
+      fetch("/api/beheer", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ actie: naam }) })
+        .then(function (x) { return x.json(); })
+        .then(function (j) {
+          if (!j.ok) { $("bok").textContent = j.fout || "Dat lukte niet."; knop.disabled = false; return; }
+          if (naam === "controleer") {
+            var txt = j.gecontroleerd + " openstaande overschrijving(en) bekeken, " + j.betaald + " nieuw betaald.";
+            return fetch("/api/beheer", { credentials: "same-origin" }).then(function (x) { return x.json(); }).then(function (all) { data = all; render(); $("bok").textContent = txt; });
+          }
+          $("bok").textContent = "Gekoppeld: Billit meldt voortaan zelf wanneer een factuur betaald is."; knop.disabled = false;
+        })
+        .catch(function () { $("bok").textContent = "Dat lukte niet."; knop.disabled = false; });
+    }
+    if ($("bcheck")) $("bcheck").addEventListener("click", function () { actie("controleer", $("bcheck")); });
+    if ($("bhook")) $("bhook").addEventListener("click", function () { actie("billitmelding", $("bhook")); });
   }
 
   function pqkCard() {
@@ -288,10 +309,14 @@
           (r.factuur_type === "onderneming" ? "<dt>Ondernemingsnr.</dt><dd>" + esc(r.ondernemingsnr) + "</dd>" : "") +
           "<dt>Adres</dt><dd>" + adres + "</dd>" +
           "<dt>Verzending</dt><dd>" + (r.factuur_type === "onderneming" ? "Via Peppol" : "Per e-mail") + "</dd>" +
+          "<dt>Betaling</dt><dd>" + (r.betaalwijze === "overschrijving" ? "Overschrijving · " + esc(r.mededeling || "") : r.mollie_id ? "Online via Mollie (" + esc(r.mollie_id) + ")" : "Manueel") + "</dd>" +
+          "<dt>Factuur</dt><dd>" + (r.factuur_id ? "In Billit (nr. " + esc(r.factuur_id) + ")" : "Nog niet gemaakt") + "</dd>" +
         "</dl>" +
+        (data.billit && !r.factuur_id && r.status === "betaald" ? '<button class="btn" id="pfact" type="button">Factuur maken en versturen</button><div class="saved" id="pfactok"></div>' : "") +
         '<div class="sec">Opvolging</div>' +
         '<label for="pst">Status</label><select id="pst">' + data.statussen.map(function (k) { return '<option value="' + k + '"' + (r.status === k ? " selected" : "") + ">" + STATUS[k] + "</option>"; }).join("") + "</select>" +
         '<label for="pnote">Notitie (enkel voor Jan en Koen)</label><textarea id="pnote" placeholder="bv. betaald via overschrijving op 3/12">' + esc(r.opmerking || "") + "</textarea>" +
+        (data.billit && !r.factuur_id && r.status !== "betaald" ? '<label style="display:flex;gap:8px;align-items:center;font-weight:500;margin-top:10px"><input type="checkbox" id="pmkfact" style="width:auto"> Bij "Betaald" ook de factuur maken en versturen (Billit)</label>' : "") +
         '<div style="margin-top:12px"><button class="btn primary" id="psave" type="button">Opslaan</button></div><div class="saved" id="psaved"></div>' +
         '<p class="meta" style="margin-top:8px">Op "Betaald" zetten geeft toegang tot de gekozen e-learnings' + (data.mail ? ' en stuurt automatisch een inloglink.' : '. Automatische mails zijn nog niet ingesteld: kopieer dan hieronder de inloglink en stuur hem zelf door.') + '</p>' +
         '<div class="sec">Portaal</div>' +
@@ -301,6 +326,18 @@
     $("panel").classList.add("on"); $("panel").setAttribute("aria-hidden", "false"); $("scrim").classList.add("on");
     $("px").addEventListener("click", closePanel);
     $("psave").addEventListener("click", function () { save(r.id); });
+    if ($("pfact")) $("pfact").addEventListener("click", function () {
+      var b = $("pfact"); b.disabled = true; $("pfactok").textContent = "Bezig…";
+      fetch("/api/beheer", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: r.id, actie: "factuur" }) })
+        .then(function (x) { return x.json(); })
+        .then(function (j) {
+          var f = j.factuur || j;
+          if (j.inschrijving) { var i = data.inschrijvingen.findIndex(function (x) { return x.id === r.id; }); if (i > -1) data.inschrijvingen[i] = j.inschrijving; }
+          if (f.ok) { render(); openPanel(r.id); $("psaved").textContent = "Factuur gemaakt en verstuurd via " + f.verstuurd + "."; }
+          else { $("pfactok").textContent = f.fout || "Dat lukte niet."; b.disabled = false; }
+        })
+        .catch(function () { $("pfactok").textContent = "Dat lukte niet."; b.disabled = false; });
+    });
     $("plink").addEventListener("click", function () {
       var b = $("plink"); b.disabled = true;
       fetch("/api/beheer", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: r.id, actie: "inloglink" }) })
@@ -328,14 +365,14 @@
 
   function save(id) {
     var btn = $("psave"); btn.disabled = true; $("psaved").textContent = "";
-    fetch("/api/beheer", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: id, status: $("pst").value, opmerking: $("pnote").value }) })
+    fetch("/api/beheer", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: id, status: $("pst").value, opmerking: $("pnote").value, factuur: !!($("pmkfact") && $("pmkfact").checked) }) })
       .then(function (r) { if (r.status === 401) { location.href = "/login?beheer=1"; throw new Error(""); } return r.json().then(function (j) { if (!r.ok) throw new Error("Opslaan lukte niet."); return j; }); })
       .then(function (j) {
         var i = data.inschrijvingen.findIndex(function (x) { return x.id === id; });
         if (i > -1) data.inschrijvingen[i] = j.inschrijving;
         return fetch("/api/beheer", { credentials: "same-origin" }).then(function (x) { return x.json(); }).then(function (all) {
           data = all; render(); openPanel(id);
-          $("psaved").textContent = "Opgeslagen." + (j.mail ? (j.mail.ok ? " Inloglink gemaild naar de cursist." : " Mail versturen lukte niet: kopieer de inloglink hieronder.") : "");
+          $("psaved").textContent = "Opgeslagen." + (j.mail ? (j.mail.ok ? " Inloglink gemaild naar de cursist." : " Mail versturen lukte niet: kopieer de inloglink hieronder.") : "") + (j.factuur ? (j.factuur.ok ? " Factuur verstuurd via " + j.factuur.verstuurd + "." : " Factuur: " + (j.factuur.fout || "lukte niet") + ".") : "");
         });
       })
       .catch(function (e) { btn.disabled = false; if (e.message) { $("psaved").style.color = "var(--danger)"; $("psaved").textContent = e.message; } });

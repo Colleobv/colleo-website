@@ -361,6 +361,9 @@ a.prog-row:hover .more { text-decoration: underline; }
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; background: var(--bg-2); padding: 5px; border-radius: var(--r-sm); }
 .seg button { border: 0; background: transparent; padding: 10px 8px; border-radius: calc(var(--r-sm) - 3px); font: inherit; font-weight: 600; font-size: 0.9rem; color: var(--muted); cursor: pointer; }
 .seg button.on { background: var(--surface); color: var(--navy); box-shadow: 0 1px 3px rgba(20,28,46,.12); }
+.ov-data { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; text-align: left; margin: 18px 0 0; padding: 14px 16px; background: var(--bg-2); border-radius: var(--r-sm); font-size: 0.95rem; }
+.ov-data dt { color: var(--muted); }
+.ov-data dd { margin: 0; font-weight: 700; color: var(--navy); }
 .field input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
 .modal .summary { margin-top: 18px; background: var(--bg-2); border-radius: var(--r-sm); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
 .modal .summary .k { color: var(--muted); font-size: 0.92rem; }
@@ -472,7 +475,7 @@ a.prog-row:hover .more { text-decoration: underline; }
 window.ELEARNINGS = [
   {
     id: "finance",
-    titel: "Organisatie van de praktijk",
+    titel: "Organisatie van de praktijk – personal finance",
     desc: "Je kinesitherapiepraktijk organiseren binnen een patiëntgericht en geïntegreerd zorgmodel, met multidisciplinaire samenwerking en kwaliteitszorg als rode draad.",
     tijd: "5 uur", punten: 10, prijs: "150", module: "elearning-finance.html",
     img:"",
@@ -1758,9 +1761,16 @@ function InschrijfModal({
   const [errs, setErrs] = useState2({});
   const [kEl, setKEl] = useState2([]);
   const [kSe, setKSe] = useState2({});
+  const [bw, setBw] = useState2("online");
+  const [opties, setOpties] = useState2({ online: false, overschrijving: false });
+  const [ov, setOv] = useState2(null);
+  React.useEffect(() => {
+    if (!open) return;
+    fetch("/api/betaalopties").then(r => r.json()).then(o => { setOpties(o); if (!o.online && o.overschrijving) setBw("overschrijving"); }).catch(() => {});
+  }, [open]);
   if (!open) return null;
-  const KZ_EL = [{ id: "finance", naam: "Organisatie van de praktijk", ne: 10 }, { id: "voeding", naam: "Voeding in sport, revalidatie en herstel", ne: 10 }, { id: "pijn", naam: "Complexe pijn: begrijpen en in beweging brengen", ne: 8 }];
-  const KZ_SE = [{ nr: "1", naam: "Manuele Therapie Refresher: Cx en Tx", datum: "di 9 maart" }, { nr: "2", naam: "BPPV, duizeligheid & Ucx-hoofdpijn", datum: "di 11 mei" }, { nr: "3", naam: "Oefentherapie onderste lidmaat", datum: "di 8 juni" }, { nr: "4", naam: "Manuele Therapie Refresher: Lx en extremiteiten", datum: "di 21 september" }, { nr: "5", naam: "Organisatie van de praktijk", datum: "di 9 november" }];
+  const KZ_EL = [{ id: "finance", naam: "Organisatie van de praktijk – personal finance", ne: 10 }, { id: "voeding", naam: "Voeding in sport, revalidatie en herstel", ne: 10 }, { id: "pijn", naam: "Complexe pijn: begrijpen en in beweging brengen", ne: 8 }];
+  const KZ_SE = [{ nr: "1", naam: "Manuele Therapie Refresher: Cx en Tx", datum: "di 9 maart" }, { nr: "2", naam: "BPPV, duizeligheid & Ucx-hoofdpijn", datum: "di 11 mei" }, { nr: "3", naam: "Oefentherapie onderste lidmaat", datum: "di 8 juni" }, { nr: "4", naam: "Manuele Therapie Refresher: Lx en extremiteiten", datum: "di 21 september" }, { nr: "5", naam: "Organisatie van de praktijk – boekhouding", datum: "di 9 november" }];
   const neEl = KZ_EL.filter(x => kEl.includes(x.id)).reduce((a, x) => a + x.ne, 0);
   const neElTelt = Math.min(neEl, 24);
   const neSe = Object.keys(kSe).length * 8;
@@ -1791,6 +1801,7 @@ function InschrijfModal({
     const data = Object.fromEntries(new FormData(e.target));
     data.opleiding = "jaartraject";
     data.factuur_type = ftype;
+    data.betaalwijze = bw;
     data.keuze = { elearnings: kEl, sessies: kSe };
     if (neTot < 40) { setErrs({ keuze: "Kies samen minstens 40 punten. Via e-learning tellen er maximaal 24 mee." }); setBusy(false); return; }
     fetch('/api/inschrijving', {
@@ -1805,11 +1816,14 @@ function InschrijfModal({
         return;
       }
       if (!r.ok) throw new Error(r.status);
+      if (j.checkout) { window.location.href = j.checkout; return; }
+      setOv(j.overschrijving || null);
       setDone(true);
     })).catch(() => setErr(true)).finally(() => setBusy(false));
   };
   const close = () => {
     setDone(false);
+    setOv(null);
     onClose();
   };
   return React.createElement("div", {
@@ -1946,7 +1960,28 @@ function InschrijfModal({
   }), F("gemeente", "Gemeente", {
     required: true,
     autoComplete: "address-level2"
-  })), React.createElement("div", {
+  })), opties.online && opties.overschrijving ? React.createElement(React.Fragment, null, React.createElement("div", {
+    className: "form-section"
+  }, "Betalen"), React.createElement("div", {
+    className: "seg",
+    role: "radiogroup",
+    "aria-label": "Betaalwijze"
+  }, React.createElement("button", {
+    type: "button",
+    role: "radio",
+    "aria-checked": bw === "online",
+    className: bw === "online" ? "on" : "",
+    onClick: () => setBw("online")
+  }, "Nu online (Bancontact)"), React.createElement("button", {
+    type: "button",
+    role: "radio",
+    "aria-checked": bw === "overschrijving",
+    className: bw === "overschrijving" ? "on" : "",
+    onClick: () => setBw("overschrijving")
+  }, "Met overschrijving")), React.createElement("div", {
+    className: "field-hint",
+    style: { marginTop: 8 }
+  }, bw === "online" ? "Je betaalt meteen veilig met Bancontact. Je krijgt direct toegang tot je portaal." : "Je krijgt de factuur en de betaalgegevens per e-mail. Zodra je betaling binnen is, krijg je toegang tot je portaal.")) : null, React.createElement("div", {
     className: "summary"
   }, React.createElement("span", {
     className: "k"
@@ -1964,7 +1999,7 @@ function InschrijfModal({
     style: {
       marginTop: 18
     }
-  }, "Bevestig inschrijving", React.createElement("span", {
+  }, opties.online && bw === "online" ? "Inschrijven en betalen" : "Bevestig inschrijving", React.createElement("span", {
     className: "arr"
   }, React.createElement(I2, {
     name: "arrow",
@@ -1989,7 +2024,9 @@ function InschrijfModal({
     style: {
       marginTop: 10
     }
-  }, "We bevestigen je inschrijving binnen twee werkdagen per e-mail, samen met de betaalinstructies. Zodra je betaling binnen is, krijg je een inloglink voor je eigen portaal met je gekozen e-learnings en opleidingen."), React.createElement("button", {
+  }, ov ? "Schrijf het bedrag binnen " + ov.dagen + " dagen over met deze gegevens. Je krijgt ze ook per e-mail, samen met je factuur. Zodra je betaling binnen is, krijg je een inloglink voor je eigen portaal." : "We bevestigen je inschrijving binnen twee werkdagen per e-mail, samen met de betaalinstructies. Zodra je betaling binnen is, krijg je een inloglink voor je eigen portaal met je gekozen e-learnings en opleidingen."), ov ? React.createElement("dl", {
+    className: "ov-data"
+  }, React.createElement("dt", null, "Bedrag"), React.createElement("dd", null, ov.bedrag), React.createElement("dt", null, "Rekeningnummer"), React.createElement("dd", null, ov.iban), React.createElement("dt", null, "Op naam van"), React.createElement("dd", null, "Colleo BV"), React.createElement("dt", null, "Mededeling"), React.createElement("dd", null, ov.mededeling)) : null, React.createElement("button", {
     className: "btn btn-accent btn-block",
     onClick: close,
     style: {
@@ -2049,7 +2086,7 @@ const TOPICS = [{
   desc: "Onderzoek en manipulatie van de lage rug, het bekken en de extremiteiten.",
   ne: 8
 }, {
-  topic: "Organisatie van de praktijk",
+  topic: "Organisatie van de praktijk – boekhouding",
   desc: "Je kinesitherapiepraktijk organiseren binnen een patiëntgericht en geïntegreerd zorgmodel, met multidisciplinaire samenwerking en kwaliteitszorg als rode draad.",
   ne: 8
 }];

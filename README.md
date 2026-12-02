@@ -58,3 +58,26 @@ Tips:
 - **Demo:** `/demo` toont het portaal met voorbeeldgegevens; niets is aanklikbaar of wordt bewaard.
 - **E-mail versturen** gebeurt via de eigen mailbox (SMTP met TLS). Instellen in Cloudflare → Variables and Secrets: `SMTP_HOST`, `SMTP_PORT` (465), `SMTP_USER` (info@colleo.be) en `SMTP_PASS` (Secret). Zolang dat niet ingesteld is, worden er geen mails verstuurd en kopieer je de inloglink in het beheer.
 - E-learning Complexe pijn: het gedeelde `ELEARNING_PASSWORD` blijft werken voor de groep van 2026.
+
+## Betalen en facturen (Mollie, overschrijving, Billit)
+
+Code: `functions/api/_betaling.js` (alles over betalen en factureren), `mollie.js` (melding van Mollie), `billit.js` (melding van Billit), `betaling.js` + `betaald.html` (pagina na het betalen), `betaalopties.js`.
+
+**De klant kiest bij het inschrijven:**
+- **Nu online (Bancontact via Mollie):** na het formulier gaat de klant naar Mollie. Is de betaling gelukt, dan komt de inschrijving vanzelf op "Betaald": toegang tot het portaal, welkomstmail en de factuur in Billit (status betaald). Die vertrekt via Peppol (onderneming) of per e-mail (privé).
+- **Met overschrijving:** de klant krijgt meteen het rekeningnummer en een gestructureerde mededeling, op het scherm en per mail. De factuur (met die mededeling, 14 dagen betaaltermijn) wordt meteen gemaakt en verstuurd via Billit. Zodra Billit de betaling op de bank herkent en de factuur op betaald zet, komt de inschrijving op "Betaald": toegang en welkomstmail.
+- Is maar één van beide ingesteld, dan ziet de klant geen keuze. Is geen van beide ingesteld, dan werkt het zoals vroeger (manueel).
+
+**Instellen in Cloudflare → Variables and Secrets:**
+- `MOLLIE_API_KEY` (Secret): live-sleutel uit Mollie (Ontwikkelaars → API-sleutels). Eerst testen kan met een `test_…`-sleutel.
+- `COLLEO_IBAN` (Text): rekeningnummer van Colleo BV voor overschrijvingen.
+- `BILLIT_API_KEY` (Secret) en `BILLIT_PARTY_ID` (Text): uit Billit. Optioneel `BILLIT_BASE_URL` = `https://api.sandbox.billit.be` om in de testomgeving te werken.
+- Optioneel `MOLLIE_METHODS` (standaard `bancontact`) en `BILLIT_VERMELDING` (btw-vermelding op de factuur).
+
+**In Billit:** koppel de bankrekening (zodat Billit betalingen herkent en facturen op betaald zet) en zorg dat Colleo BV ingesteld staat als vrijgesteld van btw (kleine onderneming).
+
+**In het beheer (kaart "Betalingen"):**
+- "Billit-melding koppelen (eenmalig)": Billit meldt dan zelf wanneer een factuur wijzigt.
+- "Overschrijvingen controleren in Billit": kijkt alle openstaande overschrijvingen na (werkt altijd, ook zonder melding).
+- Per inschrijving: betaalwijze, mededeling en factuurnummer; knop "Factuur maken en versturen" voor wie manueel op betaald werd gezet; bij manueel op "Betaald" zetten kan je de factuur ook laten maken.
+- Lukt een factuur niet, dan staat de reden in de notitie van die inschrijving.

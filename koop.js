@@ -21,13 +21,20 @@
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
+  // Betaalwijzen (online via Bancontact en/of overschrijving), één keer opgehaald.
+  var OPTIES = { online: false, overschrijving: false };
+  fetch('/api/betaalopties').then(function (r) { return r.json(); }).then(function (o) { OPTIES = o; }).catch(function () {});
+
   function open(btn) {
     var code = btn.getAttribute('data-koop'), naam = btn.getAttribute('data-naam') || '', prijs = btn.getAttribute('data-prijs') || '';
-    var sessie = /^sessie-/.test(code), enkelOnline = code === 'sessie-5', ftype = 'prive', vorm = enkelOnline ? 'online' : '';
+    var sessie = /^sessie-/.test(code), enkelOnline = code === 'sessie-5', ftype = 'prive', vorm = enkelOnline ? 'online' : '', bw = OPTIES.online ? 'online' : 'overschrijving', ov = null;
     var back = document.createElement('div'); back.className = 'kp-back';
     function render(done) {
       back.innerHTML = '<div class="kp" role="dialog" aria-modal="true"><button class="kp-x" type="button" aria-label="Sluiten">×</button>' + (done
-        ? '<h3>Bedankt!</h3><p class="kp-sub">We hebben je bestelling goed ontvangen. Je krijgt per e-mail de betaalinstructies. Zodra je betaling binnen is, ontvang je een inloglink voor je eigen portaal' + (sessie ? ' en de praktische info voor de opleiding' : ' met je e-learning') + '.</p><button class="kp-go" type="button" data-close>Terug naar de site</button>'
+        ? '<h3>Bedankt!</h3><p class="kp-sub">' + (ov
+            ? 'Schrijf het bedrag binnen ' + ov.dagen + ' dagen over met deze gegevens. Je krijgt ze ook per e-mail, samen met je factuur.</p><div class="kp-sum" style="display:block;line-height:1.8"><div>Bedrag: <b>' + esc(ov.bedrag) + '</b></div><div>Rekeningnummer: <b>' + esc(ov.iban) + '</b></div><div>Op naam van: <b>Colleo BV</b></div><div>Mededeling: <b>' + esc(ov.mededeling) + '</b></div></div><p class="kp-sub">Zodra je betaling binnen is'
+            : 'We hebben je bestelling goed ontvangen. Je krijgt per e-mail de betaalinstructies. Zodra je betaling binnen is') +
+          ', ontvang je een inloglink voor je eigen portaal' + (sessie ? ' en de praktische info voor de opleiding' : ' met je e-learning') + '.</p><button class="kp-go" type="button" data-close>Terug naar de site</button>'
         : '<h3>' + (sessie ? 'Inschrijven' : 'E-learning kopen') + '</h3><p class="kp-sub">' + esc(naam) + '</p><form novalidate>' +
           '<input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">' +
           (sessie && enkelOnline ? '<div class="kp-sec">Hoe volg je de opleiding?</div><p class="kp-fine">Deze opleiding gaat enkel online door, als live webinar. Je krijgt vooraf een link.</p>' : '') +
@@ -40,8 +47,9 @@
           (ftype === 'onderneming' ? '<label>Naam onderneming</label><input name="bedrijf" autocomplete="organization"><div class="kp-err" data-err="bedrijf"></div><label>Ondernemingsnummer</label><input name="ondernemingsnr" placeholder="0123.456.749"><div class="kp-err" data-err="ondernemingsnr"></div>' : '') +
           '<label>Straat en nr.</label><input name="straat" autocomplete="street-address"><div class="kp-err" data-err="straat"></div>' +
           '<div class="kp-row pc"><div><label>Postcode</label><input name="postcode" inputmode="numeric" autocomplete="postal-code"><div class="kp-err" data-err="postcode"></div></div><div><label>Gemeente</label><input name="gemeente" autocomplete="address-level2"><div class="kp-err" data-err="gemeente"></div></div></div>' +
+          (OPTIES.online && OPTIES.overschrijving ? '<div class="kp-sec">Betalen</div><div class="kp-seg" data-bw><button type="button" data-v="online"' + (bw === 'online' ? ' class="on"' : '') + '>Nu online (Bancontact)</button><button type="button" data-v="overschrijving"' + (bw === 'overschrijving' ? ' class="on"' : '') + '>Met overschrijving</button></div><p class="kp-fine" style="margin-top:8px">' + (bw === 'online' ? 'Je betaalt meteen veilig met Bancontact en krijgt direct toegang.' : 'Je krijgt de factuur en de betaalgegevens per e-mail. Na ontvangst van je betaling krijg je toegang.') + '</p>' : '') +
           '<div class="kp-sum"><span>Totaal</span><span>€' + esc(prijs) + '</span></div><div class="kp-err" data-err="_"></div>' +
-          '<button class="kp-go" type="submit">Bestelling plaatsen</button>' +
+          '<button class="kp-go" type="submit">' + (OPTIES.online && bw === 'online' ? 'Bestellen en betalen' : 'Bestelling plaatsen') + '</button>' +
           '<p class="kp-fine">Door te bestellen ga je akkoord met onze <a href="voorwaarden.html" target="_blank">algemene voorwaarden</a>. Je gegevens gebruiken we enkel voor je bestelling, factuur en accreditatie (<a href="privacy.html" target="_blank">privacyverklaring</a>).</p></form>') + '</div>';
     }
     function keep() { var f = back.querySelector('form'); var o = {}; if (f) new FormData(f).forEach(function (v, k) { o[k] = v; }); return o; }
@@ -53,12 +61,12 @@
     back.addEventListener('mousedown', function (e) { if (e.target === back) close(); });
     back.addEventListener('click', function (e) {
       if (e.target.closest('.kp-x,[data-close]')) return close();
-      var b = e.target.closest('[data-ftype] button,[data-vorm] button');
-      if (b) { var o = keep(); if (b.parentNode.hasAttribute('data-ftype')) ftype = b.getAttribute('data-v'); else vorm = b.getAttribute('data-v'); render(false); restore(o); }
+      var b = e.target.closest('[data-ftype] button,[data-vorm] button,[data-bw] button');
+      if (b) { var o = keep(), p = b.parentNode; if (p.hasAttribute('data-ftype')) ftype = b.getAttribute('data-v'); else if (p.hasAttribute('data-bw')) bw = b.getAttribute('data-v'); else vorm = b.getAttribute('data-v'); render(false); restore(o); }
     });
     back.addEventListener('submit', function (e) {
       e.preventDefault();
-      var data = keep(); data.opleiding = code; data.factuur_type = ftype; if (sessie) data.vorm = vorm;
+      var data = keep(); data.opleiding = code; data.factuur_type = ftype; data.betaalwijze = bw; if (sessie) data.vorm = vorm;
       back.querySelectorAll('.kp-err').forEach(function (x) { x.textContent = ''; });
       var go = back.querySelector('.kp-go'); go.disabled = true;
       fetch('/api/inschrijving', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
@@ -66,6 +74,8 @@
         .then(function (x) {
           if (x.r.status === 422 && x.j.errors) { Object.keys(x.j.errors).forEach(function (k) { var el = back.querySelector('[data-err="' + k + '"]'); if (el) el.textContent = x.j.errors[k]; }); go.disabled = false; return; }
           if (!x.r.ok) throw new Error();
+          if (x.j.checkout) { window.location.href = x.j.checkout; return; }
+          ov = x.j.overschrijving || null;
           render(true);
         })
         .catch(function () { back.querySelector('[data-err="_"]').textContent = 'Er ging iets mis. Probeer opnieuw of mail ons op info@colleo.be.'; go.disabled = false; });

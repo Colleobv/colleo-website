@@ -1,4 +1,5 @@
 // POST /api/inschrijving — slaat een inschrijving op (JSON of formulier).
+import { mollieKlaar, maakBetaling, overschrijvingKlaar, startOverschrijving } from "./_betaling.js";
 import { appDb, json, OPLEIDINGEN, SESSIES, checkKeuze, VORMEN, sameOrigin, clean, digits, validEmail, validKbo, fmtKbo, fmtRiziv } from "./_app.js";
 
 export async function onRequestPost({ request, env }) {
@@ -69,5 +70,21 @@ export async function onRequestPost({ request, env }) {
     product.prijs * 100, keuze ? JSON.stringify(keuze) : null
   ).run();
 
-  return json({ ok: true, id });
+  // Betaalwijze: online (Mollie, Bancontact) of overschrijving. Is geen van beide ingesteld, dan volgt de betaling
+  // manueel (zoals vroeger). Lukt het aanmaken van de online betaling niet, dan blijft de inschrijving gewoon bewaard.
+  let checkout = null, overschrijving = null;
+  const row = await d.prepare(`SELECT * FROM inschrijving WHERE id = ?`).bind(id).first();
+  const wilOverschrijven = b.betaalwijze === "overschrijving" || !mollieKlaar(env);
+  if (wilOverschrijven && overschrijvingKlaar(env)) {
+    const o = await startOverschrijving(env, d, request, row);
+    overschrijving = { iban: o.iban, mededeling: o.mededeling, bedrag: o.bedrag, dagen: o.dagen };
+  } else if (mollieKlaar(env)) {
+    try {
+      await d.prepare(`UPDATE inschrijving SET betaalwijze = 'online' WHERE id = ?`).bind(id).run();
+      checkout = await maakBetaling(env, d, request, row);
+    } catch (e) {
+      await d.prepare(`UPDATE inschrijving SET opmerking = ? WHERE id = ?`).bind(`Online betaling aanmaken lukte niet (${String(e.message).slice(0, 200)}).`, id).run();
+    }
+  }
+  return json({ ok: true, id, checkout, overschrijving });
 }

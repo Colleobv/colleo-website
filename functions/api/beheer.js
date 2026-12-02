@@ -4,6 +4,7 @@
 // POST /api/beheer {id, actie: "inloglink"} — maakt een inloglink (7 dagen geldig) om zelf door te sturen
 import { appDb, json, isAdmin, sameOrigin, clean, adminEmail, OPLEIDINGEN, ELEARNINGS, SESSIES, VORMEN, PRIJS, geefToegang, neemToegangWeg, maakInloglink } from "./_app.js";
 import { stuurMail, inlogMail, mailKlaar } from "./_mail.js";
+import { naBetaling, maakFactuur, billitKlaar, mollieKlaar, overschrijvingKlaar, controleerOverschrijvingen, koppelBillitMelding } from "./_betaling.js";
 
 const STATUSSEN = ["nieuw", "betaald", "geannuleerd"];
 
@@ -13,7 +14,7 @@ export async function onRequestGet({ request, env }) {
   if (!d) return json({ error: "no_db", message: "De database (STATS_DB) is niet gekoppeld." }, 503);
   const { results } = await d.prepare(`SELECT * FROM inschrijving ORDER BY ts DESC LIMIT 5000`).all();
   const { results: toegang } = await d.prepare(`SELECT email, item, tot, inschrijving_id FROM toegang`).all();
-  return json({ opleidingen: OPLEIDINGEN, elearnings: ELEARNINGS, sessies: SESSIES, vormen: VORMEN, prijzen: PRIJS, statussen: STATUSSEN, inschrijvingen: results || [], toegang: toegang || [], mail: mailKlaar(env) });
+  return json({ opleidingen: OPLEIDINGEN, elearnings: ELEARNINGS, sessies: SESSIES, vormen: VORMEN, prijzen: PRIJS, statussen: STATUSSEN, inschrijvingen: results || [], toegang: toegang || [], mail: mailKlaar(env), mollie: mollieKlaar(env), billit: billitKlaar(env), overschrijving: overschrijvingKlaar(env) });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -30,8 +31,23 @@ export async function onRequestPost({ request, env }) {
     const r = await stuurMail(env, { to, ...inlogMail({ voornaam: "Koen", link, welkom: true, items: [OPLEIDINGEN.jaartraject.naam, "E-learning: " + ELEARNINGS.voeding.naam] }) });
     return json({ ...r, to });
   }
+  if (b.actie === "controleer") {
+    if (!billitKlaar(env)) return json({ ok: false, fout: "Billit is nog niet gekoppeld." });
+    return json({ ok: true, ...(await controleerOverschrijvingen(env, d, request)) });
+  }
+  if (b.actie === "billitmelding") {
+    if (!billitKlaar(env)) return json({ ok: false, fout: "Billit is nog niet gekoppeld." });
+    try { return json({ ok: true, antwoord: await koppelBillitMelding(env, request) }); } catch (e) { return json({ ok: false, fout: e.message }); }
+  }
   const id = String(b.id || "");
   if (!id) return json({ error: "id" }, 400);
+  if (b.actie === "factuur") {
+    if (!billitKlaar(env)) return json({ ok: false, fout: "Billit is nog niet gekoppeld (BILLIT_API_KEY en BILLIT_PARTY_ID)." });
+    const row = await d.prepare(`SELECT * FROM inschrijving WHERE id = ?`).bind(id).first();
+    if (!row) return json({ error: "onbekend" }, 404);
+    if (row.factuur_id) return json({ ok: false, fout: "Er bestaat al een factuur (Billit " + row.factuur_id + ")." });
+    return json({ factuur: await maakFactuur(env, d, row), inschrijving: await d.prepare(`SELECT * FROM inschrijving WHERE id = ?`).bind(id).first() });
+  }
   if (b.actie === "inloglink") {
     const row = await d.prepare(`SELECT email, status FROM inschrijving WHERE id = ?`).bind(id).first();
     if (!row) return json({ error: "onbekend" }, 404);
@@ -50,15 +66,13 @@ export async function onRequestPost({ request, env }) {
   if (!res.meta?.changes) return json({ error: "onbekend" }, 404);
   const row = await d.prepare(`SELECT * FROM inschrijving WHERE id = ?`).bind(id).first();
   let mail = null;
+  let factuur = null;
   if (b.status === "betaald" && voor?.status !== "betaald") {
-    const items = await geefToegang(d, row);
-    if (mailKlaar(env)) {
-      const link = await maakInloglink(d, request, row.email, 7 * 24 * 60, true);
-      const namen = [OPLEIDINGEN[row.opleiding]?.naam, ...items.map((x) => "E-learning: " + ELEARNINGS[x].naam)].filter((v, i, a) => v && a.indexOf(v) === i);
-      mail = await stuurMail(env, { to: row.email, ...inlogMail({ voornaam: row.voornaam, link, welkom: true, items: namen }) });
-    }
+    // Manueel op "Betaald" (bv. overschrijving): toegang + welkomstmail; factuur enkel als je dat aanvinkt.
+    const r = await naBetaling(env, d, request, row, { factuur: !!b.factuur });
+    mail = r.mail; factuur = r.factuur;
   } else if (b.status && b.status !== "betaald" && voor?.status === "betaald") {
     await neemToegangWeg(d, id);
   }
-  return json({ ok: true, inschrijving: row, mail });
+  return json({ ok: true, inschrijving: await d.prepare(`SELECT * FROM inschrijving WHERE id = ?`).bind(id).first(), mail, factuur });
 }

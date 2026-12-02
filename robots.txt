@@ -8,6 +8,7 @@ Disallow: /les.html
 Disallow: /login
 Disallow: /wachtwoord
 Disallow: /demo
+Disallow: /betaald
 Disallow: /api/
 
 Sitemap: https://colleo.be/sitemap.xml

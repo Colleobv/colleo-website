@@ -129,3 +129,22 @@ ${blokken.map(([t, v]) =>
   const subject = welkom ? "Welkom bij Colleo!" : wachtwoord ? "Kies je wachtwoord voor Colleo" : "Je inloglink voor Colleo";
   return { subject, text, html };
 }
+
+// Bevestiging bij betalen met overschrijving: rekeningnummer, bedrag en gestructureerde mededeling.
+export function overschrijvingMail({ voornaam, naam, bedrag, iban, mededeling, dagen }) {
+  const aanhef = voornaam ? `Dag ${voornaam},` : "Dag,";
+  const rijen = [["Bedrag", bedrag], ["Rekeningnummer", iban], ["Op naam van", "Colleo BV"], ["Mededeling", mededeling]];
+  const p = [
+    `Bedankt voor je inschrijving bij Colleo voor: ${naam}.`,
+    `Je koos om te betalen met een overschrijving. Wil je het bedrag binnen ${dagen} dagen overschrijven met deze gegevens? Gebruik zeker de gestructureerde mededeling, dan herkennen we je betaling automatisch.`,
+  ];
+  const na = "Zodra je betaling binnen is, krijg je een e-mail om je wachtwoord te kiezen en in te loggen op je portaal. Je factuur ontvang je apart.";
+  const vraag = "Vragen? Antwoord gewoon op deze mail of schrijf naar info@colleo.be.";
+  const text = [aanhef, ...p, rijen.map(([k, v]) => `${k}: ${v}`).join("\n"), na, vraag, "Warme groeten,\nHet Colleo-team\ncolleo.be"].join("\n\n");
+  const html = `<div style="font-family:Segoe UI,Arial,sans-serif;font-size:15px;line-height:1.6;color:#1b2436;max-width:560px">
+<p>${esc(aanhef)}</p>${p.map((x) => `<p>${esc(x)}</p>`).join("")}
+<table style="border-collapse:collapse;margin:8px 0 18px;background:#f7f3ec;border-radius:12px">${rijen.map(([k, v]) => `<tr><td style="padding:8px 14px;color:#5b6577">${esc(k)}</td><td style="padding:8px 14px;font-weight:600">${esc(v)}</td></tr>`).join("")}</table>
+<p>${esc(na)}</p><p>${esc(vraag)}</p>
+<p>Warme groeten,<br><span style="color:#0f5e50;font-weight:600">Het Colleo-team</span><br><a href="https://colleo.be" style="color:#0f5e50">colleo.be</a></p></div>`;
+  return { subject: "Je inschrijving bij Colleo: betaalgegevens", text, html };
+}
