@@ -1,5 +1,5 @@
 // POST /api/inschrijving — slaat een inschrijving op (JSON of formulier).
-import { appDb, json, OPLEIDINGEN, checkKeuze, VORMEN, sameOrigin, clean, digits, validEmail, validKbo, fmtKbo, fmtRiziv } from "./_app.js";
+import { appDb, json, OPLEIDINGEN, SESSIES, checkKeuze, VORMEN, sameOrigin, clean, digits, validEmail, validKbo, fmtKbo, fmtRiziv } from "./_app.js";
 
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ error: "origin" }, 403);
@@ -48,7 +48,7 @@ export async function onRequestPost({ request, env }) {
     const k = checkKeuze(b.keuze);
     if (k.error) errors.keuze = k.error; else keuze = k.keuze;
   } else if (product.sessie) {
-    const vorm = VORMEN[b.vorm] ? b.vorm : null;
+    const vorm = SESSIES[product.sessie]?.enkelOnline ? "online" : (VORMEN[b.vorm] ? b.vorm : null);
     if (!vorm) errors.vorm = "Kies of je fysiek of live online deelneemt.";
     else keuze = { sessies: { [product.sessie]: vorm } };
   } else if (product.elearning) {

@@ -99,7 +99,7 @@ export const SESSIES = {
   2: { naam: "BPPV, duizeligheid & Ucx-hoofdpijn", datum: "di 11 mei 2027", ne: 8 },
   3: { naam: "Oefentherapie onderste lidmaat", datum: "di 8 juni 2027", ne: 8 },
   4: { naam: "Manuele Therapie Refresher: Lx en extremiteiten", datum: "di 21 september 2027", ne: 8 },
-  5: { naam: "Organisatie van de praktijk", datum: "di 9 november 2027", ne: 8 },
+  5: { naam: "Organisatie van de praktijk", datum: "di 9 november 2027", ne: 8, enkelOnline: true },
 };
 export const VORMEN = { fysiek: "Fysiek in Putte", online: "Live online (webinar)" };
 
@@ -117,7 +117,7 @@ export function checkKeuze(raw) {
   if (!k || typeof k !== "object") return { error: "Maak je keuze uit de e-learnings en live opleidingen." };
   const el = [...new Set((Array.isArray(k.elearnings) ? k.elearnings : []).filter((x) => ELEARNINGS[x]))];
   const se = {};
-  for (const [nr, vorm] of Object.entries(k.sessies || {})) if (SESSIES[nr] && VORMEN[vorm]) se[nr] = vorm;
+  for (const [nr, vorm] of Object.entries(k.sessies || {})) if (SESSIES[nr] && VORMEN[vorm]) se[nr] = SESSIES[nr].enkelOnline ? "online" : vorm;
   const neEl = el.reduce((s, x) => s + ELEARNINGS[x].ne, 0);
   const neSe = Object.keys(se).reduce((s, x) => s + SESSIES[x].ne, 0);
   const neElTelt = Math.min(neEl, MAX_ELEARNING_NE);

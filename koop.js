@@ -23,14 +23,15 @@
 
   function open(btn) {
     var code = btn.getAttribute('data-koop'), naam = btn.getAttribute('data-naam') || '', prijs = btn.getAttribute('data-prijs') || '';
-    var sessie = /^sessie-/.test(code), ftype = 'prive', vorm = '';
+    var sessie = /^sessie-/.test(code), enkelOnline = code === 'sessie-5', ftype = 'prive', vorm = enkelOnline ? 'online' : '';
     var back = document.createElement('div'); back.className = 'kp-back';
     function render(done) {
       back.innerHTML = '<div class="kp" role="dialog" aria-modal="true"><button class="kp-x" type="button" aria-label="Sluiten">×</button>' + (done
         ? '<h3>Bedankt!</h3><p class="kp-sub">We hebben je bestelling goed ontvangen. Je krijgt per e-mail de betaalinstructies. Zodra je betaling binnen is, ontvang je een inloglink voor je eigen portaal' + (sessie ? ' en de praktische info voor de opleiding' : ' met je e-learning') + '.</p><button class="kp-go" type="button" data-close>Terug naar de site</button>'
         : '<h3>' + (sessie ? 'Inschrijven' : 'E-learning kopen') + '</h3><p class="kp-sub">' + esc(naam) + '</p><form novalidate>' +
           '<input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">' +
-          (sessie ? '<div class="kp-sec">Hoe volg je de opleiding?</div><div class="kp-seg" data-vorm><button type="button" data-v="fysiek"' + (vorm === 'fysiek' ? ' class="on"' : '') + '>Fysiek in Putte</button><button type="button" data-v="online"' + (vorm === 'online' ? ' class="on"' : '') + '>Live online (webinar)</button></div><div class="kp-err" data-err="vorm"></div><p class="kp-fine" style="margin-top:8px">De fysieke plaatsen gaan eerst naar deelnemers van het jaartraject; vrije plaatsen worden toegekend volgens beschikbaarheid. We bevestigen je plaats per e-mail.</p>' : '') +
+          (sessie && enkelOnline ? '<div class="kp-sec">Hoe volg je de opleiding?</div><p class="kp-fine">Deze opleiding gaat enkel online door, als live webinar. Je krijgt vooraf een link.</p>' : '') +
+          (sessie && !enkelOnline ? '<div class="kp-sec">Hoe volg je de opleiding?</div><div class="kp-seg" data-vorm><button type="button" data-v="fysiek"' + (vorm === 'fysiek' ? ' class="on"' : '') + '>Fysiek in Putte</button><button type="button" data-v="online"' + (vorm === 'online' ? ' class="on"' : '') + '>Live online (webinar)</button></div><div class="kp-err" data-err="vorm"></div><p class="kp-fine" style="margin-top:8px">De fysieke plaatsen gaan eerst naar deelnemers van het jaartraject; vrije plaatsen worden toegekend volgens beschikbaarheid. We bevestigen je plaats per e-mail.</p>' : '') +
           '<div class="kp-sec">Jouw gegevens</div>' +
           '<div class="kp-row"><div><label>Voornaam</label><input name="voornaam" autocomplete="given-name" required><div class="kp-err" data-err="voornaam"></div></div><div><label>Achternaam</label><input name="achternaam" autocomplete="family-name" required><div class="kp-err" data-err="achternaam"></div></div></div>' +
           '<label>E-mailadres</label><input name="email" type="email" autocomplete="email" placeholder="jij@praktijk.be" required><div class="kp-err" data-err="email"></div>' +

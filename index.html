@@ -1543,7 +1543,7 @@ function Elearnings() {
     size: 16
   }), " ", e.tijd), React.createElement("span", {
     className: "el-price"
-  }, euro2(e.prijs), React.createElement("small", null, "incl. btw"))), React.createElement("span", {
+  }, euro2(e.prijs), React.createElement("small", null, "geen btw"))), React.createElement("span", {
     className: "el-more"
   }, "Meer info ", React.createElement(I2, {
     name: "arrow",
@@ -1906,7 +1906,7 @@ function InschrijfModal({
     className: "kz-n"
   }, React.createElement("b", null, x.naam), React.createElement("small", null, x.datum, " · 8 p")), React.createElement("span", {
     className: "kz-seg"
-  }, [["", "Niet"], ["fysiek", "Fysiek"], ["online", "Webinar"]].map(([v, l]) => React.createElement("button", {
+  }, (x.nr === "5" ? [["", "Niet"], ["online", "Webinar"]] : [["", "Niet"], ["fysiek", "Fysiek"], ["online", "Webinar"]]).map(([v, l]) => React.createElement("button", {
     key: v || "x",
     type: "button",
     className: (kSe[x.nr] || "") === v ? "on" : "",
