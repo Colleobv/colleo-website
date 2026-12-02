@@ -1776,8 +1776,8 @@ function InschrijfModal({
   const neElTelt = Math.min(neEl, 24);
   const neSe = Object.keys(kSe).length * 8;
   const neTot = neElTelt + neSe;
-  const toggleEl = id => setKEl(kEl.includes(id) ? kEl.filter(x => x !== id) : [...kEl, id]);
-  const setVorm = (nr, v) => { const n = { ...kSe }; if (v) n[nr] = v; else delete n[nr]; setKSe(n); };
+  const toggleEl = id => setKEl(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
+  const setVorm = (nr, v) => setKSe(prev => { const n = { ...prev }; if (v) n[nr] = v; else delete n[nr]; return n; });
   const F = (name, label, {
     hint,
     ...p
