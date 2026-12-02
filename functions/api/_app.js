@@ -50,6 +50,11 @@ const SCHEMA = [
     iter INTEGER NOT NULL,
     ts INTEGER NOT NULL
   )`,
+  `CREATE TABLE IF NOT EXISTS webinar_link (
+    sessie TEXT PRIMARY KEY,
+    url TEXT NOT NULL,
+    ts INTEGER NOT NULL
+  )`,
   `CREATE TABLE IF NOT EXISTS herinnering (
     inschrijving_id TEXT NOT NULL,
     sessie TEXT NOT NULL,
@@ -278,6 +283,26 @@ export async function gebruikInloglink(d, t) {
   return row.email;
 }
 
+// ---- webinarlinks (Teams) per live opleiding, in te vullen via het beheer ----
+export async function webinarLinks(d) {
+  const { results } = await d.prepare(`SELECT sessie, url FROM webinar_link`).all();
+  return Object.fromEntries((results || []).map((r) => [r.sessie, r.url]));
+}
+// Enkel https-links naar Teams (of een andere https-link als je ooit van platform wisselt).
+export const geldigeLink = (u) => { try { const x = new URL(String(u).trim()); return x.protocol === "https:" ? x.toString() : null; } catch { return null; } };
+// Welke webinarlinks een cursist mag zien: jaartraject → alle live opleidingen; losse opleiding → enkel die, als ze online volgt.
+export function linksVoorCursist(links, ins) {
+  const uit = {};
+  for (const r of ins || []) {
+    if (r.status !== "betaald") continue;
+    if (r.opleiding === "jaartraject") { Object.assign(uit, links); continue; }
+    const nr = OPLEIDINGEN[r.opleiding]?.sessie;
+    let k = {}; try { k = JSON.parse(r.keuze || "{}"); } catch {}
+    if (nr && links[nr] && (k.sessies || {})[nr] === "online") uit[nr] = links[nr];
+  }
+  return uit;
+}
+
 // ---- gegevens van een ingelogde cursist (voor portaal en e-learnings) ----
 // Voortgang wordt per account op de server bewaard (tabel gebruiker_data), niet enkel in de browser.
 export const DATA_SLEUTEL = (k) => k === "colleo_progress_v1" || k === "colleo_auth_v1" || /^colleo_mod3_[a-z0-9_-]{1,40}$/i.test(k);
@@ -297,6 +322,8 @@ export async function cursistInfo(d, email) {
     let k = {}; try { k = JSON.parse(r.keuze || "{}"); } catch {}
     opleidingen.push({ nr, ...SESSIES[nr], vorm: (k.sessies || {})[nr] || null });
   }
+  const webinars = linksVoorCursist(await webinarLinks(d), ins);
+  opleidingen.forEach((o) => { if (webinars[o.nr]) o.webinar = webinars[o.nr]; });
   return {
     email,
     naam: [laatste.voornaam, laatste.achternaam].filter(Boolean).join(" "),
@@ -304,6 +331,7 @@ export async function cursistInfo(d, email) {
     jaartraject: !!jaar,
     keuze,
     opleidingen,
+    webinars,
     toegang: (toe || []).map((t) => ({ item: t.item, tot: t.tot, ...ELEARNINGS[t.item] })),
     aankopen: (ins || []).map((r) => ({ opleiding: r.opleiding, naam: OPLEIDINGEN[r.opleiding]?.naam || r.opleiding, status: r.status })),
     data: Object.fromEntries((dat || []).map((r) => [r.sleutel, r.waarde])),

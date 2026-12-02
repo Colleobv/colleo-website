@@ -1275,7 +1275,7 @@ if (Colleo.requireAuth()) {
   var card = document.getElementById('keuzeCard'); if (!card) return;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var SESS = {}; (window.Colleo ? Colleo.curriculum : []).forEach(function (c) { SESS[c.id] = c; });
-  var VORM = { fysiek: 'Fysiek in Putte', online: 'Live online (webinar)' };
+  var VORM = { fysiek: 'Fysiek in Bodyworld, Putte', online: 'Live online (Teams)' };
   var datum = function (ms) { return new Date(ms).toLocaleDateString('nl-BE', { day: 'numeric', month: 'long', year: 'numeric' }); };
   var titel = C.jaartraject ? 'Zo behaal je je punten' : ((C.opleidingen || []).length && !(C.toegang || []).length ? 'Je opleiding' + ((C.opleidingen || []).length > 1 ? 'en' : '') : ((C.opleidingen || []).length ? 'Je opleidingen en e-learnings' : 'Je e-learnings'));
   var h = '<div class="plan-head"><span class="eyebrow">' + (C.jaartraject ? 'Jouw keuze' : 'Jouw aankopen') + '</span><h2>' + titel + '</h2></div>';
@@ -1291,17 +1291,25 @@ if (Colleo.requireAuth()) {
     var online = o.vorm === 'online';
     h += '<div class="kz kz-op"><b>' + esc(o.naam) + '</b>' +
       '<span>' + esc(o.datum) + ' · deuren open 18u30, start 19u00, einde 22u00 · ' + (o.ne || 8) + ' Pro-Q-Kine punten</span>' +
-      '<span><strong>Hoe:</strong> ' + (online ? 'live online (webinar). De link om deel te nemen krijg je enkele dagen vooraf per e-mail.' : 'fysiek in Bodyworld, Tinstraat 42, 2580 Putte. Meld je bij aankomst aan aan het onthaal en vraag de weg naar de opleiding. Een week vooraf krijg je alle praktische info per e-mail.') + '</span>' +
+      '<span><strong>Hoe:</strong> ' + (online ? 'live online via Microsoft Teams. ' + (o.webinar ? 'Klik die avond vanaf 18u45 op de knop hieronder.' : 'De knop om deel te nemen verschijnt hier enkele dagen vooraf.') : 'fysiek in Bodyworld, Tinstraat 42, 2580 Putte. Meld je bij aankomst aan aan het onthaal en vraag de weg naar de opleiding. Een week vooraf krijg je alle praktische info per e-mail.') + '</span>' +
       '<span><strong>Voorbereiding:</strong> 2 artikels om vooraf te lezen. Je krijgt ze ruim op tijd van ons.</span>' +
       '<span><strong>Na de opleiding:</strong> vul je de cursusevaluatie in via je Pro-Q-Kine-portfolio, dan worden je punten toegekend. <a href="/handleiding-cursusevaluatie.html" style="color:var(--accent-ink)">Zo doe je dat</a>.</span>' +
+      (online && o.webinar ? '<a class="btn btn-primary" href="' + esc(o.webinar) + '" target="_blank" rel="noopener">Deelnemen aan de webinar (Teams)</a>' : '') +
       (o.slides ? '<a class="btn btn-accent" href="' + esc(o.slides) + '" target="_blank" rel="noopener">Download de slides</a>' : '<span><strong>Slides:</strong> verschijnen hier na de opleiding.</span>') +
     '</div>';
   });
   var se = (C.keuze && C.keuze.sessies) || {};
   Object.keys(se).forEach(function (nr) {
     var c = SESS[nr] || {};
-    h += '<div class="kz"><b>' + esc(c.topic || ('Opleiding ' + nr)) + '</b><span>' + esc(c.date || '') + ' · ' + esc(VORM[se[nr]] || se[nr]) + ' · ' + (c.ne || 8) + ' punten</span></div>';
+    h += '<div class="kz"><b>' + esc(c.topic || ('Opleiding ' + nr)) + '</b><span>' + esc(c.date || '') + ' · ' + esc(VORM[se[nr]] || se[nr]) + ' · ' + (c.ne || 8) + ' punten</span>' +
+      ((C.webinars || {})[nr] && se[nr] === 'online' ? '<a class="btn btn-primary" href="' + esc(C.webinars[nr]) + '" target="_blank" rel="noopener">Deelnemen aan de webinar (Teams)</a>' : '') + '</div>';
   });
+  // jaartraject: ook de andere live opleidingen mag je online meevolgen
+  if (C.jaartraject) {
+    var extra = Object.keys(C.webinars || {}).filter(function (nr) { return se[nr] !== 'online'; });
+    if (extra.length) h += '<div class="kz kz-op"><b>Live online meevolgen</b><span>Je mag elke live opleiding ook online volgen via Microsoft Teams. Klik die avond vanaf 18u45 op de knop.</span>' +
+      extra.map(function (nr) { var c = SESS[nr] || {}; return '<a class="btn btn-ghost" href="' + esc(C.webinars[nr]) + '" target="_blank" rel="noopener">' + esc((c.date ? c.date + ' · ' : '') + (c.topic || ('Opleiding ' + nr))) + '</a>'; }).join('') + '</div>';
+  }
   h += '</div>';
   if (C.jaartraject) h += '<p class="kz-sum">Met je keuze kom je aan ' + ((C.keuze && C.keuze.punten) || 40) + ' punten. Je mag ook de andere live opleidingen meevolgen. Wil je iets wijzigen? Mail info@colleo.be.</p>';
   var open = (C.aankopen || []).filter(function (a) { return a.status !== 'betaald'; });

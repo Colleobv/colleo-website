@@ -213,8 +213,11 @@
         (data.billit ? '<button class="btn" id="bcheck" type="button">Overschrijvingen controleren in Billit</button> <button class="btn" id="bhook" type="button">Billit-melding koppelen (eenmalig)</button><div class="saved" id="bok"></div>' +
           '<p class="meta" style="margin-top:6px">Staat de factuur in Billit op betaald, dan komt de inschrijving hier op "Betaald" en krijgt de cursist toegang en een welkomstmail. Met de eenmalige koppeling gebeurt dat vanzelf; de knop "controleren" kan altijd.</p>' : "") +
       "</div>" +
-      '<div class="card" style="margin-bottom:16px"><h2>Herinneringsmail</h2><p class="sub">Een week voor elke fysieke opleiding krijgen de deelnemers die "fysiek" kozen automatisch een mail met de locatie (Bodyworld, Putte), de timetable en praktische afspraken.</p>' +
-        '<button class="btn" id="htest" type="button">Stuur mij een voorbeeld</button><div class="saved" id="hok"></div></div>' +
+      '<div class="card" style="margin-bottom:16px"><h2>Webinarlinks (Teams)</h2><p class="sub">Plak per opleiding de link naar de Teams-vergadering. Cursisten die online volgen (en iedereen van het jaartraject) zien in hun portaal een knop om deel te nemen. De link staat nergens openbaar.</p>' +
+        Object.keys(data.sessies).map(function (nr) { var se = data.sessies[nr]; return '<label for="wl' + nr + '" style="display:block;font-weight:600;margin-top:10px">' + esc(se.datum) + ' · ' + esc(se.naam) + '</label><input id="wl' + nr + '" class="wl" data-nr="' + nr + '" type="url" placeholder="https://teams.microsoft.com/l/meetup-join/…" value="' + esc((data.webinarlinks || {})[nr] || "") + '" style="width:100%;margin-top:4px">'; }).join("") +
+        '<div style="margin-top:12px"><button class="btn primary" id="wlsave" type="button">Links opslaan</button></div><div class="saved" id="wlok"></div></div>' +
+      '<div class="card" style="margin-bottom:16px"><h2>Herinneringsmail</h2><p class="sub">Een week voor elke opleiding krijgen de deelnemers automatisch een mail met de timetable: wie fysiek komt, met de locatie (Bodyworld, Putte) en praktische afspraken; wie online volgt, met de uitleg om via het portaal deel te nemen.</p>' +
+        '<button class="btn" id="htest" type="button">Voorbeeld fysiek</button> <button class="btn" id="htest2" type="button">Voorbeeld online</button><div class="saved" id="hok"></div></div>' +
       '<div class="card" style="margin-bottom:16px" id="pqk"></div>' +
       '<div class="card">' +
         '<div class="tools"><input type="search" id="q" placeholder="Zoek op naam, e-mail, RIZIV, onderneming…" value="' + esc(filter.q) + '">' +
@@ -242,13 +245,23 @@
         })
         .catch(function () { $("bok").textContent = "Dat lukte niet."; knop.disabled = false; });
     }
-    $("htest").addEventListener("click", function () {
-      var k = $("htest"); k.disabled = true; $("hok").textContent = "Bezig…";
-      fetch("/api/beheer", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ actie: "testherinnering" }) })
+    $("wlsave").addEventListener("click", function () {
+      var k = $("wlsave"), links = {}; k.disabled = true; $("wlok").textContent = "";
+      document.querySelectorAll(".wl").forEach(function (i) { links[i.getAttribute("data-nr")] = i.value; });
+      fetch("/api/beheer", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ actie: "webinarlinks", links: links }) })
+        .then(function (x) { return x.json(); })
+        .then(function (j) { data.webinarlinks = j.webinarlinks || data.webinarlinks; $("wlok").textContent = j.ok ? "Opgeslagen." : "Deze link klopt niet (moet met https:// beginnen): " + j.fout.join(", "); k.disabled = false; })
+        .catch(function () { $("wlok").textContent = "Opslaan lukte niet."; k.disabled = false; });
+    });
+    function voorbeeld(online, k) {
+      k.disabled = true; $("hok").textContent = "Bezig…";
+      fetch("/api/beheer", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ actie: "testherinnering", online: online }) })
         .then(function (x) { return x.json(); })
         .then(function (j) { $("hok").textContent = j.ok ? "Voorbeeld verstuurd naar " + j.to + "." : (j.reden || "Versturen lukte niet."); k.disabled = false; })
         .catch(function () { $("hok").textContent = "Dat lukte niet."; k.disabled = false; });
-    });
+    }
+    $("htest").addEventListener("click", function () { voorbeeld(false, $("htest")); });
+    $("htest2").addEventListener("click", function () { voorbeeld(true, $("htest2")); });
     if ($("bcheck")) $("bcheck").addEventListener("click", function () { actie("controleer", $("bcheck")); });
     if ($("bhook")) $("bhook").addEventListener("click", function () { actie("billitmelding", $("bhook")); });
   }
@@ -331,10 +344,19 @@
         '<div class="sec">Portaal</div>' +
         '<button class="btn" id="plink" type="button">Inloglink kopiëren</button><div class="saved" id="plinkok"></div>' +
         '<p class="meta" style="margin-top:6px">Persoonlijke link, 7 dagen geldig en één keer te gebruiken. Daarna logt de cursist in via colleo.be/login.</p>' +
+        '<div class="sec">Verwijderen</div><button class="btn" id="pdel" type="button" style="color:var(--danger)">Inschrijving definitief verwijderen</button><div class="saved" id="pdelok"></div>' +
+        '<p class="meta" style="margin-top:6px">Enkel voor testinschrijvingen of dubbels. Voor een echte annulering zet je de status op "Geannuleerd".</p>' +
       "</div>";
     $("panel").classList.add("on"); $("panel").setAttribute("aria-hidden", "false"); $("scrim").classList.add("on");
     $("px").addEventListener("click", closePanel);
     $("psave").addEventListener("click", function () { save(r.id); });
+    $("pdel").addEventListener("click", function () {
+      if (!window.confirm("Deze inschrijving van " + naam(r) + " definitief verwijderen? Dit kan niet ongedaan gemaakt worden.")) return;
+      fetch("/api/beheer", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: r.id, actie: "verwijder" }) })
+        .then(function (x) { return x.json(); })
+        .then(function (j) { if (!j.ok) throw new Error(); return fetch("/api/beheer", { credentials: "same-origin" }).then(function (x) { return x.json(); }).then(function (all) { data = all; closePanel(); render(); }); })
+        .catch(function () { $("pdelok").textContent = "Verwijderen lukte niet."; });
+    });
     if ($("pfact")) $("pfact").addEventListener("click", function () {
       var b = $("pfact"); b.disabled = true; $("pfactok").textContent = "Bezig…";
       fetch("/api/beheer", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: r.id, actie: "factuur" }) })

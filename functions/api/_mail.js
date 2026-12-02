@@ -172,3 +172,26 @@ ${blokken.map(([k, v]) => `<p><b>${esc(k)}</b><br>${esc(v)}</p>`).join("")}
 <p>Warme groeten,<br><span style="color:#0f5e50;font-weight:600">Het Colleo-team</span><br><a href="https://colleo.be" style="color:#0f5e50">colleo.be</a></p></div>`;
   return { subject: `Volgende week: ${naam} – praktische info`, text, html };
 }
+
+// Herinnering een week voor een opleiding die de deelnemer online (Teams) volgt.
+export function herinneringOnlineMail({ voornaam, naam, datum }) {
+  const aanhef = voornaam ? `Dag ${voornaam},` : "Dag,";
+  const intro = `Over een week is het zover: op ${datum} volg je "${naam}" bij Colleo, live online via Microsoft Teams.`;
+  const tijden = [["18u45", "De webinar staat open, test gerust je camera en micro"], ["19u00", "Stipt begin van de opleiding"], ["22u00", "Einde"]];
+  const blokken = [
+    ["Deelnemen", "Log in op je portaal via colleo.be/login. Bij de opleiding staat de knop “Deelnemen aan de webinar (Teams)”. Je kan Teams in je browser gebruiken; een app installeren hoeft niet."],
+    ["Voorbereiding", "Lees vooraf de twee artikels die je van ons kreeg; je vindt ze ook in je portaal. Zorg voor een rustige plek en een stabiele internetverbinding, zodat je ook kan meedoen aan de casuïstiek."],
+    ["Vragen?", "Mail ons via info@colleo.be."],
+  ];
+  const link = "https://colleo.be/login";
+  const text = [aanhef, intro, "Timetable:\n" + tijden.map(([u, t]) => `${u}  ${t}`).join("\n"), ...blokken.map(([k, v]) => `${k}\n${v}`), `Naar je portaal: ${link}`, "Tot volgende week!", "Warme groeten,\nHet Colleo-team\ncolleo.be"].join("\n\n");
+  const html = `<div style="font-family:Segoe UI,Arial,sans-serif;font-size:15px;line-height:1.6;color:#1b2436;max-width:560px">
+<p>${esc(aanhef)}</p><p>${esc(intro)}</p>
+<p style="margin:18px 0 6px;font-weight:600;color:#1e2d4a">Timetable</p>
+<table style="border-collapse:collapse;background:#f7f3ec;border-radius:12px;margin-bottom:14px">${tijden.map(([u, t]) => `<tr><td style="padding:7px 14px;font-weight:700;color:#0f5e50">${u}</td><td style="padding:7px 14px">${esc(t)}</td></tr>`).join("")}</table>
+${blokken.map(([k, v]) => `<p><b>${esc(k)}</b><br>${esc(v)}</p>`).join("")}
+<p style="margin:22px 0"><a href="${link}" style="background:#1e2d4a;color:#fff;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:600;display:inline-block">Naar je portaal</a></p>
+<p>Tot volgende week!</p>
+<p>Warme groeten,<br><span style="color:#0f5e50;font-weight:600">Het Colleo-team</span><br><a href="https://colleo.be" style="color:#0f5e50">colleo.be</a></p></div>`;
+  return { subject: `Volgende week online: ${naam} – zo neem je deel`, text, html };
+}

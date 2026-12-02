@@ -2,6 +2,7 @@
 // POST /api/beheer {id, status?, opmerking?} — status of notitie aanpassen
 //   status "betaald" geeft toegang tot de gekozen e-learnings en mailt een inloglink; "geannuleerd" neemt de toegang weg.
 // POST /api/beheer {id, actie: "inloglink"} — maakt een inloglink (7 dagen geldig) om zelf door te sturen
+import { webinarLinks, geldigeLink } from "./_app.js";
 import { appDb, json, isAdmin, sameOrigin, clean, adminEmail, OPLEIDINGEN, ELEARNINGS, SESSIES, VORMEN, PRIJS, geefToegang, neemToegangWeg, maakInloglink } from "./_app.js";
 import { stuurMail, inlogMail, mailKlaar } from "./_mail.js";
 import { voorbeeldHerinnering } from "./_herinnering.js";
@@ -15,7 +16,8 @@ export async function onRequestGet({ request, env }) {
   if (!d) return json({ error: "no_db", message: "De database (STATS_DB) is niet gekoppeld." }, 503);
   const { results } = await d.prepare(`SELECT * FROM inschrijving ORDER BY ts DESC LIMIT 5000`).all();
   const { results: toegang } = await d.prepare(`SELECT email, item, tot, inschrijving_id FROM toegang`).all();
-  return json({ opleidingen: OPLEIDINGEN, elearnings: ELEARNINGS, sessies: SESSIES, vormen: VORMEN, prijzen: PRIJS, statussen: STATUSSEN, inschrijvingen: results || [], toegang: toegang || [], mail: mailKlaar(env), mollie: mollieKlaar(env), billit: billitKlaar(env), overschrijving: overschrijvingKlaar(env) });
+  const links = await webinarLinks(d);
+  return json({ opleidingen: OPLEIDINGEN, elearnings: ELEARNINGS, sessies: SESSIES, vormen: VORMEN, prijzen: PRIJS, statussen: STATUSSEN, inschrijvingen: results || [], toegang: toegang || [], webinarlinks: links, mail: mailKlaar(env), mollie: mollieKlaar(env), billit: billitKlaar(env), overschrijving: overschrijvingKlaar(env) });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -32,10 +34,21 @@ export async function onRequestPost({ request, env }) {
     const r = await stuurMail(env, { to, ...inlogMail({ voornaam: "Koen", link, welkom: true, items: [OPLEIDINGEN.jaartraject.naam, "E-learning: " + ELEARNINGS.voeding.naam] }) });
     return json({ ...r, to });
   }
+  if (b.actie === "webinarlinks") {
+    const fout = [];
+    for (const nr of Object.keys(SESSIES)) {
+      const v = String((b.links || {})[nr] || "").trim();
+      if (!v) { await d.prepare(`DELETE FROM webinar_link WHERE sessie = ?`).bind(nr).run(); continue; }
+      const url = geldigeLink(v);
+      if (!url) { fout.push(SESSIES[nr].naam); continue; }
+      await d.prepare(`INSERT INTO webinar_link (sessie, url, ts) VALUES (?1, ?2, ?3) ON CONFLICT(sessie) DO UPDATE SET url = excluded.url, ts = excluded.ts`).bind(nr, url, Date.now()).run();
+    }
+    return json({ ok: !fout.length, fout, webinarlinks: await webinarLinks(d) });
+  }
   if (b.actie === "testherinnering") {
     const to = adminEmail(env);
     if (!mailKlaar(env)) return json({ ok: false, reden: "De mailinstellingen zijn niet volledig." });
-    try { return json({ ...(await stuurMail(env, { to, ...voorbeeldHerinnering(String(b.sessie || "1")) })), to }); }
+    try { return json({ ...(await stuurMail(env, { to, ...voorbeeldHerinnering(String(b.sessie || "1"), !!b.online) })), to }); }
     catch (e) { return json({ ok: false, reden: "Versturen lukte niet (" + e.message + ").", to }); }
   }
   if (b.actie === "controleer") {
@@ -54,6 +67,17 @@ export async function onRequestPost({ request, env }) {
     if (!row) return json({ error: "onbekend" }, 404);
     if (row.factuur_id) return json({ ok: false, fout: "Er bestaat al een factuur (Billit " + row.factuur_id + ")." });
     return json({ factuur: await maakFactuur(env, d, row), inschrijving: await d.prepare(`SELECT * FROM inschrijving WHERE id = ?`).bind(id).first() });
+  }
+  if (b.actie === "verwijder") {
+    // Definitief verwijderen (bv. testinschrijvingen): inschrijving, toegang en verstuurde herinneringen.
+    const row = await d.prepare(`SELECT email FROM inschrijving WHERE id = ?`).bind(id).first();
+    if (!row) return json({ error: "onbekend" }, 404);
+    await d.batch([
+      d.prepare(`DELETE FROM toegang WHERE inschrijving_id = ?`).bind(id),
+      d.prepare(`DELETE FROM herinnering WHERE inschrijving_id = ?`).bind(id),
+      d.prepare(`DELETE FROM inschrijving WHERE id = ?`).bind(id),
+    ]);
+    return json({ ok: true });
   }
   if (b.actie === "inloglink") {
     const row = await d.prepare(`SELECT email, status FROM inschrijving WHERE id = ?`).bind(id).first();

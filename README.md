@@ -90,4 +90,8 @@ Een week voor elke fysieke opleiding krijgen betaalde deelnemers die "fysiek" ko
 - Logica: `functions/api/_herinnering.js`; elke deelnemer krijgt per opleiding één mail (tabel `herinnering`). Wie zich later inschrijft, krijgt de mail bij de volgende ronde.
 - Elke ochtend opgeroepen door GitHub Actions (`.github/workflows/herinneringen.yml`). Handmatig starten: GitHub → Actions → "Herinneringen opleidingen" → Run workflow.
 - Voorbeeld naar info@colleo.be: knop "Stuur mij een voorbeeld" in het beheer.
-- Opleidingen die enkel online doorgaan (`enkelOnline`), krijgen deze mail niet.
+- Wie online volgt (of bij opleidingen die enkel online doorgaan), krijgt een online versie: timetable en uitleg om via het portaal deel te nemen (`herinneringOnlineMail`).
+
+## Webinars (Teams)
+
+De live opleidingen worden online gestreamd via een Teams-vergadering (die kan niet in de website zelf getoond worden). In het beheer (kaart "Webinarlinks") plak je per opleiding de Teams-link. Die staat niet openbaar: enkel ingelogde cursisten zien in hun portaal de knop "Deelnemen aan de webinar (Teams)" — wie een avondopleiding online volgt voor die opleiding, iedereen van het jaartraject voor alle opleidingen. Tabel `webinar_link`.
