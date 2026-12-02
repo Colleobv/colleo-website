@@ -211,17 +211,22 @@
       load(true);
     });
   }
-  function logout() { try { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); } catch (e) {} pw = null; showLogin(); }
+  function logout() {
+    try { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); } catch (e) {}
+    pw = null;
+    if (data && data.admin) { location.href = '/api/logout'; return; } // beheerderssessie: volledig uitloggen
+    showLogin();
+  }
 
   // ───── data ─────
   function load(first) {
-    if (!pw) return showLogin();
+    // Ingelogd als beheerder (info@colleo.be)? Dan stuurt de browser de beheerderscookie mee en is geen wachtwoord nodig.
     var rd = rangeDates();
     var main = document.getElementById('main'); if (main) main.classList.add('loading');
-    fetch('/api/stats?from=' + rd.from + '&to=' + rd.to, { headers: { Authorization: 'Bearer ' + pw }, cache: 'no-store' })
+    fetch('/api/stats?from=' + rd.from + '&to=' + rd.to, { headers: pw ? { Authorization: 'Bearer ' + pw } : {}, credentials: 'same-origin', cache: 'no-store' })
       .then(function (r) { return r.json().catch(function () { return { error: 'http', status: r.status }; }).then(function (j) { j.__status = r.status; return j; }); })
       .then(function (j) {
-        if (j.error === 'auth') { try { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); } catch (e) {} pw = null; return showLogin(first ? 'Dat wachtwoord klopt niet.' : 'Je sessie is verlopen. Log opnieuw in.'); }
+        if (j.error === 'auth') { var sent = !!pw; try { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); } catch (e) {} pw = null; return showLogin(!sent && first ? '' : first ? 'Dat wachtwoord klopt niet.' : 'Je sessie is verlopen. Log opnieuw in.'); }
         if (j.error === 'no_password') return showSetup('pw');
         if (j.error === 'no_db') return showSetup('db');
         if (j.error) return showSetup('api', j.__status);

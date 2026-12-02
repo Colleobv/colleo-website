@@ -1,6 +1,8 @@
 // GET /api/stats?from=YYYY-MM-DD&to=YYYY-MM-DD — cijfers voor /statistieken.
-// Beveiligd met het wachtwoord in STATS_PASSWORD (header "Authorization: Bearer <wachtwoord>").
+// Toegang: ingelogd als beheerder (info@colleo.be, cookie van /login), of het wachtwoord in STATS_PASSWORD
+// (header "Authorization: Bearer <wachtwoord>").
 import { db, json } from "./_stats-db.js";
+import { isAdmin } from "./_app.js";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -17,10 +19,13 @@ const shift = (day, n) => new Date(Date.parse(day + "T00:00:00Z") + n * 864e5).t
 const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5) + 1;
 
 export async function onRequestGet({ request, env }) {
-  if (!env.STATS_PASSWORD) return json({ error: "no_password", message: "Er is nog geen STATS_PASSWORD ingesteld." }, 503);
-  const auth = request.headers.get("Authorization") || "";
-  const given = auth.startsWith("Bearer ") ? auth.slice(7) : "";
-  if (!given || !(await same(given, env.STATS_PASSWORD))) return json({ error: "auth" }, 401);
+  const admin = await isAdmin(request, env);
+  if (!admin) {
+    const auth = request.headers.get("Authorization") || "";
+    const given = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+    if (!env.STATS_PASSWORD) return json({ error: given ? "no_password" : "auth", message: "Er is nog geen STATS_PASSWORD ingesteld." }, given ? 503 : 401);
+    if (!given || !(await same(given, env.STATS_PASSWORD))) return json({ error: "auth" }, 401);
+  }
 
   const d = await db(env);
   if (!d) return json({ error: "no_db", message: "De database STATS_DB is nog niet gekoppeld." }, 503);
@@ -78,6 +83,7 @@ export async function onRequestGet({ request, env }) {
   const rows = (i) => res[i].results || [];
   const t = rows(0)[0] || {}, pt = rows(10)[0] || {};
   return json({
+    admin,
     range: { from, to, days: len, prevFrom: pFrom, prevTo: pTo },
     totals: { pv: t.pv || 0, uv: rows(12)[0]?.uv || 0, dur: t.dur || 0, withdur: t.withdur || 0 },
     prev: { pv: pt.pv || 0, uv: rows(11)[0]?.uv || 0, dur: pt.dur || 0, withdur: pt.withdur || 0 },
