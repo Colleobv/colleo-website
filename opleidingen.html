@@ -547,7 +547,7 @@ p { margin: 0; text-wrap: pretty; }
       '<div class="el-top"><span class="el-badge">Live · fysiek of webinar</span><span class="el-pts">8 punten</span></div>' +
       '<h3>' + esc(o.titel) + '</h3><p>' + esc(o.desc) + '</p>' +
       '<div class="el-foot"><span class="el-meta">' + esc(o.datum) + ' · 19u–22u</span><span class="el-price">€195<small>per avond</small></span></div>' +
-      '<button type="button" class="btn btn-accent" style="margin-top:16px;width:100%" data-koop="sessie-' + o.nr + '" data-naam="' + esc(o.titel + ' (' + o.datum + ')') + '" data-prijs="195">Inschrijven voor deze opleiding</button>' +
+      '<button type="button" class="btn btn-accent" style="margin-top:16px;width:100%;opacity:.5;cursor:not-allowed;transform:none;box-shadow:none" disabled aria-disabled="true">Inschrijvingen openen binnenkort</button>' +
       '<a class="el-more" href="programma.html#sessie-' + o.nr + '">Meer over deze opleiding →</a>' +
     '</div>';
   }).join('');

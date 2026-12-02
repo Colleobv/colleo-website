@@ -937,7 +937,7 @@ window.Colleo = (function () {
       '<div class="obj"><div class="ol">Wat je leert</div>' +
         c.lessons.map(function (l) { return '<div class="o"><span class="c">' + icon('check', 16) + '</span>' + esc(l) + '</div>'; }).join('') +
       '</div>' + detailsHtml(c.id) +
-      '<div class="los"><span>Niet ingeschreven voor het jaartraject? Volg deze opleiding los.</span><button type="button" class="btn btn-ghost" data-koop="sessie-' + c.id + '" data-naam="' + esc(c.topic + ' (' + c.date + ')') + '" data-prijs="195">Los inschrijven — €195</button></div>' +
+      '<div class="los"><span>Niet ingeschreven voor het jaartraject? Volg deze opleiding los.</span><button type="button" class="btn btn-ghost" style="opacity:.5;cursor:not-allowed" disabled aria-disabled="true">Los inschrijven — binnenkort</button></div>' +
       '</div></div>';
   }).join('');
 
