@@ -450,6 +450,7 @@ a.prog-row:hover .more { text-decoration: underline; }
 .kz-seg { display: inline-flex; border: 1px solid var(--hairline); border-radius: 999px; overflow: hidden; flex: none; }
 .kz-seg button { font: inherit; font-size: 0.82rem; border: 0; background: transparent; padding: 6px 11px; cursor: pointer; color: var(--ink); }
 .kz-seg button.on { background: var(--navy); color: #fff; }
+.kz-seg button:disabled { background: color-mix(in srgb, var(--ink) 10%, transparent); color: color-mix(in srgb, var(--ink) 35%, transparent); cursor: not-allowed; text-decoration: line-through; }
 .kz-tel { margin: 4px 0 6px; padding: 10px 12px; border-radius: 12px; background: #fdf3e7; color: #7a4b12; font-size: 0.92rem; }
 .kz-tel.ok { background: #e8f8f3; color: #0f5e50; }
 .form-privacy { font-size: 0.82rem; color: var(--muted, #6b7280); margin-top: 12px; line-height: 1.5; }
@@ -517,7 +518,7 @@ window.ELEARNINGS = [
     id: "pijneducatie",
     titel: "Complexe pijn: begrijpen en in beweging brengen",
     desc: "Van de biologie van pijn over het brein en de context tot pijneducatie en een concreet beweegprotocol voor de eerste lijn.",
-    tijd: "3 uur", punten: 6, prijs: "150", module: "elearning-pijn.html",
+    tijd: "3 uur", punten: 8, prijs: "150", module: "elearning-pijn.html",
     img:"",
     lede: "Bij complexe pijn is uitleggen vaak even belangrijk als behandelen. Deze module leert je de moderne pijnneurowetenschap helder en geruststellend overbrengen, zodat je patiënt weer in beweging komt.",
     leerdoelen: [
@@ -1758,7 +1759,7 @@ function InschrijfModal({
   const [kEl, setKEl] = useState2([]);
   const [kSe, setKSe] = useState2({});
   if (!open) return null;
-  const KZ_EL = [{ id: "finance", naam: "Organisatie van de praktijk", ne: 10 }, { id: "voeding", naam: "Voeding in sport, revalidatie en herstel", ne: 10 }, { id: "pijn", naam: "Complexe pijn: begrijpen en in beweging brengen", ne: 6 }];
+  const KZ_EL = [{ id: "finance", naam: "Organisatie van de praktijk", ne: 10 }, { id: "voeding", naam: "Voeding in sport, revalidatie en herstel", ne: 10 }, { id: "pijn", naam: "Complexe pijn: begrijpen en in beweging brengen", ne: 8 }];
   const KZ_SE = [{ nr: "1", naam: "Manuele Therapie Refresher: Cx en Tx", datum: "di 9 maart" }, { nr: "2", naam: "BPPV, duizeligheid & Ucx-hoofdpijn", datum: "di 11 mei" }, { nr: "3", naam: "Oefentherapie onderste lidmaat", datum: "di 8 juni" }, { nr: "4", naam: "Manuele Therapie Refresher: Lx en extremiteiten", datum: "di 21 september" }, { nr: "5", naam: "Organisatie van de praktijk", datum: "di 9 november" }];
   const neEl = KZ_EL.filter(x => kEl.includes(x.id)).reduce((a, x) => a + x.ne, 0);
   const neElTelt = Math.min(neEl, 24);
@@ -1893,12 +1894,17 @@ function InschrijfModal({
     className: "kz-n"
   }, React.createElement("b", null, x.naam), React.createElement("small", null, x.datum, " · 8 p")), React.createElement("span", {
     className: "kz-seg"
-  }, (x.nr === "5" ? [["", "Niet"], ["online", "Webinar"]] : [["", "Niet"], ["fysiek", "Fysiek"], ["online", "Webinar"]]).map(([v, l]) => React.createElement("button", {
-    key: v || "x",
-    type: "button",
-    className: (kSe[x.nr] || "") === v ? "on" : "",
-    onClick: () => setVorm(x.nr, v)
-  }, l)))))), React.createElement("div", {
+  }, [["", "Niet"], ["fysiek", "Fysiek"], ["online", "Webinar"]].map(([v, l]) => {
+    const uit = x.nr === "5" && v === "fysiek";
+    return React.createElement("button", {
+      key: v || "x",
+      type: "button",
+      disabled: uit,
+      title: uit ? "Deze opleiding gaat enkel online door, als webinar" : undefined,
+      className: (kSe[x.nr] || "") === v ? "on" : "",
+      onClick: () => setVorm(x.nr, v)
+    }, l);
+  })))))), React.createElement("div", {
     className: "kz-tel" + (neTot >= 40 ? " ok" : "")
   }, "Jouw punten: ", React.createElement("b", null, neTot, " / 40"), neEl > 24 ? " (via e-learning tellen er maximaal 24 mee)" : ""), errs.keuze ? React.createElement("div", {
     className: "field-err"
