@@ -3,6 +3,8 @@
 // ELEARNING_PASSWORD = apart wachtwoord voor deelnemers: geeft enkel toegang tot de e-learning(s) in ELEARNING.
 // Wie het sitewachtwoord heeft, kan ook de e-learning openen.
 
+import { appDb, currentUser, heeftToegang, isAdmin, cursistInfo, ELEARNINGS } from "./api/_app.js";
+
 const COOKIE = "colleo_gate";
 const ELEARN_COOKIE = "colleo_elearn";
 const ELEARNING = [/^\/elearning-pijn(\.html)?\/?$/];
@@ -16,7 +18,17 @@ const PUBLIC = [
   /^\/s\.js$/,
   /^\/api\/(s|stats)$/,
   /^\/statistieken(\.html)?\/?$/,
+  // cursistenlogin: ook bereikbaar zolang de rest van de site achter het wachtwoordscherm staat
+  /^\/login(\.html)?\/?$/,
+  /^\/api\/(login|login-link|auth|logout|data)$/,
+  /^\/sync\.js$/,
 ];
+// Cursistenportaal: enkel voor ingelogde cursisten (of het team met het sitewachtwoord).
+const CURSIST = /^\/(portaal|profiel|les)(\.html)?\/?$/;
+// E-learningmodules: enkel met toegang (gekocht of gekozen in het jaartraject).
+const MODULES = Object.fromEntries(Object.entries(ELEARNINGS).map(([k, e]) => [k, new RegExp("^" + e.pad + "(\\.html)?\\/?$")]));
+const moduleVan = (path) => Object.keys(MODULES).find((k) => MODULES[k].test(path));
+const DEMO = /^\/demo(\.html)?\/?$/;
 
 async function token(password, salt = "colleo-gate-v1") {
   const enc = new TextEncoder();
@@ -93,6 +105,7 @@ function loginPage(next, message, status, realm = "site") {
       <button type="submit">Inloggen</button>
       ${message ? `<p class="err" role="alert">${esc(message)}</p>` : ""}
     </form>
+    ${realm === "elearning" ? `<p class="foot">Heb je een Colleo-account? <a href="/login?next=${encodeURIComponent(next)}">Log in met je e-mailadres</a>.</p>` : ""}
     <p class="foot">Vragen? Mail ons op <a href="mailto:info@colleo.be">info@colleo.be</a>.</p>
   </main>
 </body>
@@ -107,7 +120,7 @@ function setCookie(name, value) {
   return `${name}=${value}; Path=/; Max-Age=${MAX_AGE}; HttpOnly; Secure; SameSite=Lax`;
 }
 
-async function gate(request, password, elearnPassword, next) {
+async function gate(request, password, elearnPassword, next, env) {
   const url = new URL(request.url);
   const path = url.pathname;
   const withNoindex = async () => {
@@ -148,10 +161,21 @@ async function gate(request, password, elearnPassword, next) {
     return loginPage(dest, "Dat wachtwoord klopt niet. Probeer het opnieuw.", 401, realm);
   }
 
-  if (ELEARNING.some((re) => re.test(path))) {
-    if (!elearnPassword) return withNoindex(); // nog geen e-learningwachtwoord ingesteld: pagina blijft open zoals voorheen
-    if (hasSite || hasElearn) return withNoindex();
-    return loginPage(path + url.search, "", 401, "elearning");
+  // ---- cursistenportaal en e-learnings ----
+  const user = await currentUser(request, env);
+  const item = moduleVan(path);
+  if (DEMO.test(path)) return demo(request, env);
+  if (CURSIST.test(path) || item) {
+    const d = user ? await appDb(env) : null;
+    if (user && d && (!item || (await heeftToegang(d, user, item)))) return metCursist(await next(), await cursistInfo(d, user));
+    if (hasSite || (await isAdmin(request, env))) return withNoindex(); // team: voorbeeldweergave
+    if (item && ELEARNING.some((re) => re.test(path))) {
+      // huidige groep 2026: gedeeld e-learningwachtwoord blijft werken
+      if (!elearnPassword || hasElearn) return withNoindex();
+      return loginPage(path + url.search, "", 401, "elearning");
+    }
+    if (user && item) return new Response(null, { status: 303, headers: { Location: "/portaal?geen=" + item } });
+    return new Response(null, { status: 303, headers: { Location: "/login?next=" + encodeURIComponent(path + url.search) } });
   }
 
   if (!password) return loginPage("/", "Er is nog geen wachtwoord ingesteld voor deze website.", 503);
@@ -159,7 +183,31 @@ async function gate(request, password, elearnPassword, next) {
   return loginPage(path + url.search);
 }
 
+// Zet de gegevens van de ingelogde cursist bovenaan de pagina; /sync.js zet ze klaar voor de pagina
+// en bewaart elke wijziging in de voortgang op de server.
+function metCursist(res, info) {
+  const data = JSON.stringify(info).replace(/</g, "\\u003c");
+  const out = new HTMLRewriter().on("head", {
+    element(el) { el.prepend(`<script>window.__COLLEO=${data};</script><script src="/sync.js"></script>`, { html: true }); },
+  }).transform(res);
+  const r = new Response(out.body, out);
+  r.headers.set("Cache-Control", "no-store");
+  r.headers.set("X-Robots-Tag", "noindex, nofollow");
+  return r;
+}
+
+// Demo van het portaal: voorbeeldgegevens, niets aanklikbaar, niets bewaard.
+async function demo(request, env) {
+  const res = await env.ASSETS.fetch(new Request(new URL("/portaal", request.url)));
+  const out = new HTMLRewriter().on("head", {
+    element(el) { el.prepend(`<script>window.__COLLEO_DEMO=true;</script><script src="/sync.js"></script>`, { html: true }); },
+  }).transform(res);
+  const r = new Response(out.body, out);
+  r.headers.set("Cache-Control", "no-store");
+  return r;
+}
+
 // ---- Cloudflare Pages ----
 export async function onRequest(context) {
-  return gate(context.request, context.env.SITE_PASSWORD, context.env.ELEARNING_PASSWORD, () => context.next());
+  return gate(context.request, context.env.SITE_PASSWORD, context.env.ELEARNING_PASSWORD, () => context.next(), context.env);
 }

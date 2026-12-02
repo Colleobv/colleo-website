@@ -734,6 +734,16 @@ p { margin: 0; text-wrap: pretty; }
 .umenu a, .umenu button { display: block; width: 100%; text-align: left; padding: 9px 12px; border-radius: 9px; font: inherit; font-size: 0.92rem; color: var(--navy); background: none; border: 0; cursor: pointer; }
 .umenu a:hover, .umenu button:hover { background: var(--bg-2); }
 .umenu .sep { height: 1px; background: var(--hairline-soft); margin: 4px 0; }
+
+/* keuze en e-learnings */
+#keuzeCard .kz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:18px}
+#keuzeCard .kz{border:1px solid var(--hairline,rgba(30,45,74,.12));border-radius:16px;padding:16px 18px;background:var(--surface,#fff);display:flex;flex-direction:column;gap:6px}
+#keuzeCard .kz b{font-size:1rem}
+#keuzeCard .kz span{color:var(--muted,#5b6577);font-size:.9rem}
+#keuzeCard .kz a{margin-top:6px;align-self:flex-start}
+#keuzeCard .kz-sum{margin-top:14px;color:var(--muted,#5b6577);font-size:.92rem}
+#keuzeCard .kz-msg{margin-top:12px;padding:12px 14px;border-radius:12px;background:#fdf3e7;color:#7a4b12;font-size:.92rem}
+body.los .ptl-card,body.los .plan-card:not(#keuzeCard),body.los .dash-grid,body.los #yearRing{display:none!important}
 </style>
 </head>
 <body>
@@ -820,6 +830,9 @@ p { margin: 0; text-wrap: pretty; }
       </div>
     </div>
   </section>
+
+  <!-- keuze en toegang (ingelogde cursist) -->
+  <section class="plan-card" id="keuzeCard" hidden></section>
 
   <div class="dash-grid">
     <div>
@@ -1275,5 +1288,33 @@ if (Colleo.requireAuth()) {
 })();
 </script>
 <script src="/s.js" defer></script>
+<script>/* Colleo — keuze, e-learnings en aankopen van de ingelogde cursist */
+(function () {
+  var C = window.__COLLEO; if (!C) return;
+  var card = document.getElementById('keuzeCard'); if (!card) return;
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var SESS = {}; (window.Colleo ? Colleo.curriculum : []).forEach(function (c) { SESS[c.id] = c; });
+  var VORM = { fysiek: 'Fysiek in Putte', online: 'Live online (webinar)' };
+  var datum = function (ms) { return new Date(ms).toLocaleDateString('nl-BE', { day: 'numeric', month: 'long', year: 'numeric' }); };
+  var h = '<div class="plan-head"><span class="eyebrow">' + (C.jaartraject ? 'Jouw keuze' : 'Jouw aankopen') + '</span><h2>' + (C.jaartraject ? 'Zo behaal je je punten' : 'Je e-learnings') + '</h2></div>';
+  var geen = new URLSearchParams(location.search).get('geen');
+  if (geen) h += '<div class="kz-msg">Je hebt (nog) geen toegang tot die e-learning. Is je betaling nog onderweg, of wil je ze toevoegen? Mail ons op info@colleo.be.</div>';
+  h += '<div class="kz-grid">';
+  (C.toegang || []).forEach(function (t) {
+    h += '<div class="kz"><b>E-learning: ' + esc(t.naam) + '</b><span>' + t.ne + ' punten · toegang tot ' + datum(t.tot) + '</span><a class="btn btn-accent" href="' + esc(t.pad) + '">Open de e-learning</a></div>';
+  });
+  var se = (C.keuze && C.keuze.sessies) || {};
+  Object.keys(se).forEach(function (nr) {
+    var c = SESS[nr] || {};
+    h += '<div class="kz"><b>' + esc(c.topic || ('Opleiding ' + nr)) + '</b><span>' + esc(c.date || '') + ' · ' + esc(VORM[se[nr]] || se[nr]) + ' · ' + (c.ne || 8) + ' punten</span></div>';
+  });
+  h += '</div>';
+  if (C.jaartraject) h += '<p class="kz-sum">Met je keuze kom je aan ' + ((C.keuze && C.keuze.punten) || 40) + ' punten. Je mag ook de andere live opleidingen meevolgen. Wil je iets wijzigen? Mail info@colleo.be.</p>';
+  var open = (C.aankopen || []).filter(function (a) { return a.status !== 'betaald'; });
+  if (open.length) h += '<p class="kz-sum">Nog niet betaald: ' + open.map(function (a) { return esc(a.naam); }).join(', ') + '. Zodra je betaling binnen is, krijg je toegang.</p>';
+  card.innerHTML = h; card.hidden = false;
+  if (!C.jaartraject) document.body.classList.add('los');
+})();
+</script>
 </body>
 </html>

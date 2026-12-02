@@ -452,6 +452,7 @@ p { margin: 0; text-wrap: pretty; }
 
   .pcard { background: var(--surface); border: 1px solid var(--hairline-soft); border-radius: var(--r-card); box-shadow: var(--shadow-sm); padding: clamp(18px, 2.2vw, 26px) clamp(20px, 2.6vw, 30px); display: grid; grid-template-columns: 56px 1fr; gap: clamp(14px, 2vw, 24px); transition: box-shadow .16s, transform .16s; align-items: start; }
   .pcard + .pcard { margin-top: 12px; }
+  .pcard .los { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--hairline-soft); color: var(--muted); font-size: 0.92rem; }
   .pcard, #peer-reviews { scroll-margin-top: 96px; }
   .pcard.focus { border-color: var(--accent); box-shadow: var(--shadow-md); }
   .pcard:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
@@ -953,7 +954,9 @@ window.Colleo = (function () {
       '<p class="pdesc">' + esc(c.desc) + '</p>' +
       '<div class="obj"><div class="ol">Wat je leert</div>' +
         c.lessons.map(function (l) { return '<div class="o"><span class="c">' + icon('check', 16) + '</span>' + esc(l) + '</div>'; }).join('') +
-      '</div>' + detailsHtml(c.id) + '</div></div>';
+      '</div>' + detailsHtml(c.id) +
+      '<div class="los"><span>Niet ingeschreven voor het jaartraject? Volg deze opleiding los.</span><button type="button" class="btn btn-ghost" data-koop="sessie-' + c.id + '" data-naam="' + esc(c.topic + ' (' + c.date + ')') + '" data-prijs="195">Los inschrijven — €195</button></div>' +
+      '</div></div>';
   }).join('');
 
   document.querySelectorAll('.pill[data-ic]').forEach(function (el) { el.innerHTML = icon(el.dataset.ic, 15) + ' ' + el.innerHTML; });
@@ -1008,5 +1011,6 @@ window.Colleo = (function () {
 })();
 </script>
 <script src="/s.js" defer></script>
+<script src="koop.js"></script>
 </body>
 </html>

@@ -690,16 +690,17 @@ p { margin: 0; text-wrap: pretty; }
   <main class="login-main">
     <div class="login-card">
       <h2>Inloggen</h2>
-      <p class="sub">Log in met je gegevens om je traject te bekijken.</p>
+      <p class="sub" id="lsub">Vul het e-mailadres in waarmee je je inschreef. Je krijgt een inloglink in je mailbox, een wachtwoord heb je niet nodig.</p>
       <form id="loginForm">
         <div class="field"><label for="lmail">E-mailadres</label><input id="lmail" type="email" required placeholder="jij@praktijk.be" autocomplete="email" /></div>
-        <div class="field"><label for="lpass">Wachtwoord</label><input id="lpass" type="password" required placeholder="••••••••" autocomplete="current-password" /></div>
+        <div class="field" id="lpassF" hidden><label for="lpass">Beheerwachtwoord</label><input id="lpass" type="password" placeholder="••••••••" autocomplete="current-password" /></div>
         <p class="login-err" id="lerr" role="alert" hidden></p>
-        <button class="btn btn-primary btn-block" type="submit" id="lbtn" style="margin-top:20px">Inloggen <span class="arr" id="arr"></span></button>
+        <button class="btn btn-primary btn-block" type="submit" id="lbtn" style="margin-top:20px"><span id="lbtnT">Stuur mijn inloglink</span> <span class="arr" id="arr"></span></button>
+        <p class="login-ok" id="lok" role="status" hidden style="margin-top:16px;padding:12px 14px;border-radius:12px;background:#e8f8f3;color:#0f5e50;font-size:.95rem"></p>
       </form>
       <div class="login-or">of</div>
-      <button class="btn btn-ghost btn-block" id="demoBtn">Bekijk als demo-cursist</button>
-      <p class="demo-note">Dit is een interactief prototype. Je voortgang wordt lokaal in je browser bewaard — er worden geen echte gegevens verstuurd.</p>
+      <a class="btn btn-ghost btn-block" id="demoBtn" href="/demo">Bekijk een voorbeeld van het portaal</a>
+      <p class="demo-note">Je voortgang wordt per account bewaard, zodat je op elk toestel verder kan.</p>
       <p class="login-alt">Nog niet ingeschreven? <a href="index.html#voordeel" style="color:var(--accent-ink);font-weight:600">Schrijf je in</a></p>
     </div>
   </main>
@@ -929,26 +930,39 @@ window.Colleo = (function () {
     var words = local.split(/[._\-\s]+/).filter(Boolean);
     return words.length ? words.map(function (w) { return w[0].toUpperCase() + w.slice(1); }).join(' ') : 'Cursist';
   }
+  var fout = new URLSearchParams(location.search).get('fout');
+  var next = new URLSearchParams(location.search).get('next') || '';
+  if (fout === 'link') { var e0 = document.getElementById('lerr'); e0.textContent = 'Deze inloglink is verlopen of al gebruikt. Vraag hieronder een nieuwe aan.'; e0.hidden = false; }
+  var adminMode = false;
+  function post(url, body) {
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { r: r, j: j }; }); });
+  }
   document.getElementById('loginForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var email = document.getElementById('lmail').value.trim();
-    var password = document.getElementById('lpass').value;
-    var errEl = document.getElementById('lerr'), btn = document.getElementById('lbtn');
-    errEl.hidden = true; btn.disabled = true;
-    fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, password: password }) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { r: r, j: j }; }); })
-      .then(function (x) {
+    var errEl = document.getElementById('lerr'), okEl = document.getElementById('lok'), btn = document.getElementById('lbtn');
+    errEl.hidden = true; okEl.hidden = true; btn.disabled = true;
+    var done = function () { btn.disabled = false; };
+    if (adminMode) {
+      post('/api/login', { email: email, password: document.getElementById('lpass').value }).then(function (x) {
         if (!x.r.ok) throw new Error(x.j.message || 'Inloggen lukte niet. Probeer het opnieuw.');
-        if (x.j.role === 'admin') { location.href = x.j.redirect || '/beheer'; return; }
-        // cursistenaccounts volgen later: voorlopig het prototype-portaal
-        Colleo.setUser({ name: nameFromEmail(email), email: email, riziv: '' });
-        location.href = 'portaal.html';
-      })
-      .catch(function (err) { errEl.textContent = err.message; errEl.hidden = false; btn.disabled = false; });
-  });
-  document.getElementById('demoBtn').addEventListener('click', function () {
-    Colleo.setUser({ name: 'Dr. An Peeters', email: 'an.peeters@praktijk.be', riziv: '1-23456-78-901' });
-    location.href='portaal.html';
+        location.href = x.j.redirect || '/beheer';
+      }).catch(function (err) { errEl.textContent = err.message; errEl.hidden = false; done(); });
+      return;
+    }
+    post('/api/login-link', { email: email }).then(function (x) {
+      if (x.j.admin) {
+        adminMode = true;
+        document.getElementById('lpassF').hidden = false;
+        document.getElementById('lpass').required = true;
+        document.getElementById('lpass').focus();
+        document.getElementById('lbtnT').textContent = 'Inloggen';
+        done(); return;
+      }
+      if (!x.r.ok) throw new Error(x.j.message || 'Dat lukte niet. Probeer het opnieuw of mail info@colleo.be.');
+      okEl.textContent = x.j.message; okEl.hidden = false; done();
+    }).catch(function (err) { errEl.textContent = err.message; errEl.hidden = false; done(); });
   });
 </script>
 <script id="colleo-nav-js">

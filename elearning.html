@@ -644,8 +644,9 @@ window.ELEARNINGS = [
             <div class="row"><span class="k">Afronding</span><span class="v">Eindtoets, slagen vanaf 70%</span></div>
             <div class="row" style="border:none"><span class="k">Prijs</span><span class="v big">${'\u20ac' + esc(e.prijs)}</span></div>
             ${e.module
-              ? `<a class="btn btn-accent btn-block" href="${esc(e.module)}" style="margin-top:18px">Start de module ${icon('arrow', 18)}</a>
-                 <p class="note">Je volgt de module op je eigen tempo en sluit af met een eindtoets. Via e-learning behaal je maximaal 24 navormingseenheden per jaar.</p>`
+              ? `<button type="button" class="btn btn-accent btn-block" data-koop="elearning-${e.id === 'pijneducatie' ? 'pijn' : esc(e.id)}" data-naam="${esc(e.titel)}" data-prijs="${esc(e.prijs)}" style="margin-top:18px">Koop deze e-learning ${icon('arrow', 18)}</button>
+                 <a class="btn btn-ghost btn-block" href="${esc(e.module)}" style="margin-top:10px">Al gekocht? Open de e-learning</a>
+                 <p class="note">Je volgt de module op je eigen tempo en sluit af met een eindtoets. Je hebt toegang tot het einde van het kalenderjaar. Via e-learning behaal je maximaal 24 navormingseenheden per jaar. Ingeschreven voor het jaartraject? Dan kies je je e-learnings bij je inschrijving.</p>`
               : `<a class="btn btn-accent btn-block" href="contact.html" style="margin-top:18px">Hou me op de hoogte ${icon('arrow', 18)}</a>
                  <p class="note">Deze e-learning wordt binnenkort gelanceerd. Laat je gegevens na via contact en we verwittigen je zodra ze beschikbaar is.</p>`}
           </div>
@@ -690,5 +691,6 @@ window.ELEARNINGS = [
 })();
 </script>
 <script src="/s.js" defer></script>
+<script src="koop.js"></script>
 </body>
 </html>

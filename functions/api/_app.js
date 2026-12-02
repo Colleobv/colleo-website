@@ -28,7 +28,30 @@ const SCHEMA = [
   )`,
   `CREATE INDEX IF NOT EXISTS inschrijving_ts ON inschrijving(ts)`,
   `CREATE INDEX IF NOT EXISTS inschrijving_email ON inschrijving(email)`,
+  `CREATE TABLE IF NOT EXISTS toegang (
+    email TEXT NOT NULL,
+    item TEXT NOT NULL,
+    tot INTEGER NOT NULL,
+    inschrijving_id TEXT NOT NULL,
+    ts INTEGER NOT NULL,
+    PRIMARY KEY (email, item, inschrijving_id)
+  )`,
+  `CREATE TABLE IF NOT EXISTS gebruiker_data (
+    email TEXT NOT NULL,
+    sleutel TEXT NOT NULL,
+    waarde TEXT,
+    ts INTEGER NOT NULL,
+    PRIMARY KEY (email, sleutel)
+  )`,
+  `CREATE TABLE IF NOT EXISTS login_token (
+    hash TEXT PRIMARY KEY,
+    email TEXT NOT NULL,
+    exp INTEGER NOT NULL,
+    gebruikt INTEGER
+  )`,
 ];
+// Kolommen die later bijkwamen (ALTER faalt als de kolom al bestaat; dat is ok).
+const MIGRATIES = [`ALTER TABLE inschrijving ADD COLUMN keuze TEXT`];
 
 let ready = false;
 export async function appDb(env) {
@@ -36,6 +59,7 @@ export async function appDb(env) {
   if (!d) return null;
   if (!ready) {
     await d.batch(SCHEMA.map((s) => d.prepare(s)));
+    for (const m of MIGRATIES) { try { await d.prepare(m).run(); } catch {} }
     ready = true;
   }
   return d;
@@ -50,10 +74,77 @@ export function json(data, status = 200, extra = {}) {
   return new Response(JSON.stringify(data), { status, headers: h });
 }
 
-// Opleidingen die je kan boeken. Prijzen in euro; de server bepaalt het bedrag, niet de browser.
-export const OPLEIDINGEN = {
-  jaartraject: { naam: "Jaartraject (5 avondsessies + 2 peer reviews)", prijs: 850 },
+// ---- Aanbod ----
+// Alle prijzen in euro; de server bepaalt het bedrag, niet de browser. Pas prijzen enkel hier aan.
+export const OPLEIDINGSJAAR = 2027;
+export const NODIG_NE = 40;        // Pro-Q-Kine: navormingseenheden per jaar
+export const MAX_ELEARNING_NE = 24; // Pro-Q-Kine: maximum via e-learning per jaar
+export const PRIJS = { jaartraject: 850, elearning: 150, sessie: 195 };
+
+export const ELEARNINGS = {
+  finance: { naam: "Organisatie van de praktijk", ne: 10, pad: "/elearning-finance" },
+  voeding: { naam: "Voeding in sport, revalidatie en herstel", ne: 10, pad: "/elearning-voeding" },
+  pijn: { naam: "Complexe pijn: begrijpen en in beweging brengen", ne: 6, pad: "/elearning-pijn" },
 };
+export const SESSIES = {
+  1: { naam: "Manuele Therapie Refresher: Cx en Tx", datum: "di 9 maart 2027", ne: 8 },
+  2: { naam: "BPPV & duizeligheid", datum: "di 11 mei 2027", ne: 8 },
+  3: { naam: "Ucx & hoofdpijn", datum: "di 8 juni 2027", ne: 8 },
+  4: { naam: "Manuele Therapie Refresher: Lx en extremiteiten", datum: "di 21 september 2027", ne: 8 },
+  5: { naam: "Organisatie van de praktijk", datum: "di 9 november 2027", ne: 8 },
+};
+export const VORMEN = { fysiek: "Fysiek in Putte", online: "Live online (webinar)" };
+
+// Wat je kan kopen: "jaartraject", "elearning-<id>" of "sessie-<nr>".
+export const OPLEIDINGEN = {
+  jaartraject: { naam: `Jaartraject ${OPLEIDINGSJAAR} (keuze tot ${NODIG_NE} punten + 2 peer reviews)`, prijs: PRIJS.jaartraject },
+  ...Object.fromEntries(Object.entries(ELEARNINGS).map(([k, e]) => [`elearning-${k}`, { naam: `E-learning: ${e.naam}`, prijs: PRIJS.elearning, elearning: k }])),
+  ...Object.fromEntries(Object.entries(SESSIES).map(([k, x]) => [`sessie-${k}`, { naam: `Live opleiding: ${x.naam} (${x.datum})`, prijs: PRIJS.sessie, sessie: k }])),
+};
+
+// Keuze bij het jaartraject: { elearnings: ["finance", ...], sessies: { "1": "fysiek" | "online", ... } }
+export function checkKeuze(raw) {
+  let k = raw;
+  if (typeof k === "string") { try { k = JSON.parse(k); } catch { k = null; } }
+  if (!k || typeof k !== "object") return { error: "Maak je keuze uit de e-learnings en live opleidingen." };
+  const el = [...new Set((Array.isArray(k.elearnings) ? k.elearnings : []).filter((x) => ELEARNINGS[x]))];
+  const se = {};
+  for (const [nr, vorm] of Object.entries(k.sessies || {})) if (SESSIES[nr] && VORMEN[vorm]) se[nr] = vorm;
+  const neEl = el.reduce((s, x) => s + ELEARNINGS[x].ne, 0);
+  const neSe = Object.keys(se).reduce((s, x) => s + SESSIES[x].ne, 0);
+  const neElTelt = Math.min(neEl, MAX_ELEARNING_NE);
+  if (neElTelt + neSe < NODIG_NE) return { error: `Met deze keuze kom je aan ${neElTelt + neSe} punten. Je hebt er ${NODIG_NE} nodig (via e-learning tellen er maximaal ${MAX_ELEARNING_NE} mee).` };
+  return { keuze: { elearnings: el, sessies: se, punten: neElTelt + neSe } };
+}
+
+// Einde van de toegang: 31 december 23u59 (Brusselse tijd) van het gegeven jaar.
+export const eindeJaar = (jaar) => Date.UTC(jaar, 11, 31, 22, 59, 59);
+
+// Toegang toekennen zodra een inschrijving betaald is.
+export async function geefToegang(d, row) {
+  const items = [];
+  let tot;
+  if (row.opleiding === "jaartraject") {
+    let k = {}; try { k = JSON.parse(row.keuze || "{}"); } catch {}
+    (k.elearnings || []).forEach((x) => items.push(x));
+    tot = eindeJaar(OPLEIDINGSJAAR);
+  } else if (OPLEIDINGEN[row.opleiding]?.elearning) {
+    items.push(OPLEIDINGEN[row.opleiding].elearning);
+    tot = eindeJaar(new Date().getUTCFullYear());
+  }
+  for (const item of items) {
+    await d.prepare(`INSERT OR REPLACE INTO toegang (email, item, tot, inschrijving_id, ts) VALUES (?1, ?2, ?3, ?4, ?5)`)
+      .bind(row.email, item, tot, row.id, Date.now()).run();
+  }
+  return items;
+}
+export async function neemToegangWeg(d, inschrijvingId) {
+  await d.prepare(`DELETE FROM toegang WHERE inschrijving_id = ?`).bind(inschrijvingId).run();
+}
+export async function heeftToegang(d, email, item) {
+  const r = await d.prepare(`SELECT 1 FROM toegang WHERE email = ? AND item = ? AND tot > ? LIMIT 1`).bind(email, item, Date.now()).first();
+  return !!r;
+}
 
 // ---- beheerlogin ----
 const ADMIN_COOKIE = "colleo_admin";
@@ -119,3 +210,76 @@ export function validKbo(v) {
 }
 export const fmtKbo = (v) => { const n = digits(v); return `BE ${n.slice(0, 4)}.${n.slice(4, 7)}.${n.slice(7)}`; };
 export const fmtRiziv = (v) => { const n = digits(v); return `${n[0]}-${n.slice(1, 6)}-${n.slice(6, 8)}-${n.slice(8)}`; };
+
+// ---- cursistenlogin (zonder wachtwoord: inloglink per e-mail) ----
+const USER_COOKIE = "colleo_user";
+const USER_MAX_AGE = 60 * 60 * 24 * 30; // 30 dagen
+const b64u = (str) => btoa(unescape(encodeURIComponent(str))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64u = (str) => decodeURIComponent(escape(atob(str.replace(/-/g, "+").replace(/_/g, "/"))));
+const userSecret = (env) => env.ADMIN_PASSWORD ? "user:" + env.ADMIN_PASSWORD : null;
+
+export async function userCookie(env, email) {
+  const exp = Date.now() + USER_MAX_AGE * 1000;
+  const e = b64u(email);
+  const sig = await hmac(userSecret(env), `colleo-user-v1:${e}:${exp}`);
+  return `${USER_COOKIE}=${e}.${exp}.${sig}; Path=/; Max-Age=${USER_MAX_AGE}; HttpOnly; Secure; SameSite=Lax`;
+}
+export const clearUserCookie = `${USER_COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
+
+export async function currentUser(request, env) {
+  if (!userSecret(env)) return null;
+  const raw = request.headers.get("Cookie") || "";
+  let val = null;
+  for (const part of raw.split(";")) {
+    const [k, ...v] = part.trim().split("=");
+    if (k === USER_COOKIE) val = v.join("=");
+  }
+  if (!val) return null;
+  const [e, exp, sig] = val.split(".");
+  if (!e || !exp || !sig || Number(exp) < Date.now()) return null;
+  if (!(await same(sig, await hmac(userSecret(env), `colleo-user-v1:${e}:${exp}`)))) return null;
+  try { return unb64u(e); } catch { return null; }
+}
+
+async function sha256hex(str) {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+// Maakt een eenmalige inloglink (geldig 7 dagen voor welkomstmails, anders 30 minuten).
+export async function maakInloglink(d, request, email, geldigMinuten = 30) {
+  const t = [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  await d.prepare(`INSERT INTO login_token (hash, email, exp) VALUES (?1, ?2, ?3)`).bind(await sha256hex(t), email, Date.now() + geldigMinuten * 60000).run();
+  await d.prepare(`DELETE FROM login_token WHERE exp < ?`).bind(Date.now() - 86400000).run();
+  return `${new URL(request.url).origin}/api/auth?t=${t}`;
+}
+export async function gebruikInloglink(d, t) {
+  if (!/^[0-9a-f]{48}$/.test(t || "")) return null;
+  const hash = await sha256hex(t);
+  const row = await d.prepare(`SELECT * FROM login_token WHERE hash = ?`).bind(hash).first();
+  if (!row || row.gebruikt || row.exp < Date.now()) return null;
+  await d.prepare(`UPDATE login_token SET gebruikt = ? WHERE hash = ?`).bind(Date.now(), hash).run();
+  return row.email;
+}
+
+// ---- gegevens van een ingelogde cursist (voor portaal en e-learnings) ----
+// Voortgang wordt per account op de server bewaard (tabel gebruiker_data), niet enkel in de browser.
+export const DATA_SLEUTEL = (k) => k === "colleo_progress_v1" || k === "colleo_auth_v1" || /^colleo_mod3_[a-z0-9_-]{1,40}$/i.test(k);
+
+export async function cursistInfo(d, email) {
+  const { results: ins } = await d.prepare(`SELECT id, ts, opleiding, voornaam, achternaam, riziv, status, keuze FROM inschrijving WHERE email = ? AND status != 'geannuleerd' ORDER BY ts DESC`).bind(email).all();
+  const { results: toe } = await d.prepare(`SELECT item, MAX(tot) AS tot FROM toegang WHERE email = ? AND tot > ? GROUP BY item`).bind(email, Date.now()).all();
+  const { results: dat } = await d.prepare(`SELECT sleutel, waarde FROM gebruiker_data WHERE email = ?`).bind(email).all();
+  const laatste = (ins || [])[0] || {};
+  const jaar = (ins || []).find((r) => r.opleiding === "jaartraject" && r.status === "betaald");
+  let keuze = null; try { keuze = jaar ? JSON.parse(jaar.keuze || "null") : null; } catch {}
+  return {
+    email,
+    naam: [laatste.voornaam, laatste.achternaam].filter(Boolean).join(" "),
+    riziv: laatste.riziv || "",
+    jaartraject: !!jaar,
+    keuze,
+    toegang: (toe || []).map((t) => ({ item: t.item, tot: t.tot, ...ELEARNINGS[t.item] })),
+    aankopen: (ins || []).map((r) => ({ opleiding: r.opleiding, naam: OPLEIDINGEN[r.opleiding]?.naam || r.opleiding, status: r.status })),
+    data: Object.fromEntries((dat || []).map((r) => [r.sleutel, r.waarde])),
+  };
+}

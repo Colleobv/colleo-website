@@ -1,5 +1,5 @@
 // POST /api/inschrijving — slaat een inschrijving op (JSON of formulier).
-import { appDb, json, OPLEIDINGEN, sameOrigin, clean, digits, validEmail, validKbo, fmtKbo, fmtRiziv } from "./_app.js";
+import { appDb, json, OPLEIDINGEN, checkKeuze, VORMEN, sameOrigin, clean, digits, validEmail, validKbo, fmtKbo, fmtRiziv } from "./_app.js";
 
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ error: "origin" }, 403);
@@ -12,6 +12,7 @@ export async function onRequestPost({ request, env }) {
   if (b.website) return json({ ok: true }); // honeypot: bots vullen dit verborgen veld in
 
   const opleiding = OPLEIDINGEN[b.opleiding] ? b.opleiding : "jaartraject";
+  const product = OPLEIDINGEN[opleiding];
   const r = {
     voornaam: clean(b.voornaam, 80),
     achternaam: clean(b.achternaam, 80),
@@ -42,6 +43,17 @@ export async function onRequestPost({ request, env }) {
   } else {
     r.bedrijf = ""; r.ondernemingsnr = "";
   }
+  let keuze = null;
+  if (opleiding === "jaartraject") {
+    const k = checkKeuze(b.keuze);
+    if (k.error) errors.keuze = k.error; else keuze = k.keuze;
+  } else if (product.sessie) {
+    const vorm = VORMEN[b.vorm] ? b.vorm : null;
+    if (!vorm) errors.vorm = "Kies of je fysiek of live online deelneemt.";
+    else keuze = { sessies: { [product.sessie]: vorm } };
+  } else if (product.elearning) {
+    keuze = { elearnings: [product.elearning] };
+  }
   if (Object.keys(errors).length) return json({ error: "invalid", errors }, 422);
 
   const d = await appDb(env);
@@ -49,12 +61,12 @@ export async function onRequestPost({ request, env }) {
 
   const id = crypto.randomUUID();
   await d.prepare(
-    `INSERT INTO inschrijving (id, ts, opleiding, voornaam, achternaam, email, telefoon, riziv, factuur_type, bedrijf, ondernemingsnr, straat, postcode, gemeente, land, bedrag, status)
-     VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,'nieuw')`
+    `INSERT INTO inschrijving (id, ts, opleiding, voornaam, achternaam, email, telefoon, riziv, factuur_type, bedrijf, ondernemingsnr, straat, postcode, gemeente, land, bedrag, status, keuze)
+     VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,'nieuw',?17)`
   ).bind(
     id, Date.now(), opleiding, r.voornaam, r.achternaam, r.email, r.telefoon || null, fmtRiziv(r.riziv), r.factuur_type,
     r.bedrijf || null, r.ondernemingsnr ? fmtKbo(r.ondernemingsnr) : null, r.straat, r.postcode, r.gemeente, r.land,
-    OPLEIDINGEN[opleiding].prijs * 100
+    product.prijs * 100, keuze ? JSON.stringify(keuze) : null
   ).run();
 
   return json({ ok: true, id });

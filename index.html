@@ -423,6 +423,21 @@ a.prog-row:hover .more { text-decoration: underline; }
   body.menu-open .nav-links a { font-size: 1.05rem; padding: 10px 0; width: 100%; }
 }
 @media (max-width: 520px) { .nav-cta .btn { padding-left: 16px; padding-right: 16px; } }
+.kz-uitleg { font-size: 0.9rem; color: var(--muted); margin: 4px 0 12px; line-height: 1.5; }
+.kz-lijst { display: grid; gap: 8px; margin-bottom: 12px; }
+.kz-el, .kz-se { display: flex; align-items: center; gap: 12px; border: 1px solid var(--hairline); border-radius: 12px; padding: 10px 12px; font-size: 0.92rem; cursor: pointer; }
+.kz-el.on, .kz-se.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.kz-el input { width: 18px; height: 18px; accent-color: var(--navy); flex: none; }
+.kz-n { flex: 1; min-width: 0; }
+.kz-n b { display: block; font-weight: 600; }
+.kz-n small { color: var(--muted); }
+.kz-p { color: var(--muted); font-weight: 600; white-space: nowrap; }
+.kz-se { cursor: default; flex-wrap: wrap; }
+.kz-seg { display: inline-flex; border: 1px solid var(--hairline); border-radius: 999px; overflow: hidden; flex: none; }
+.kz-seg button { font: inherit; font-size: 0.82rem; border: 0; background: transparent; padding: 6px 11px; cursor: pointer; color: var(--ink); }
+.kz-seg button.on { background: var(--navy); color: #fff; }
+.kz-tel { margin: 4px 0 6px; padding: 10px 12px; border-radius: 12px; background: #fdf3e7; color: #7a4b12; font-size: 0.92rem; }
+.kz-tel.ok { background: #e8f8f3; color: #0f5e50; }
 .form-privacy { font-size: 0.82rem; color: var(--muted, #6b7280); margin-top: 12px; line-height: 1.5; }
 .form-privacy a { text-decoration: underline; }
 </style>
@@ -1752,7 +1767,17 @@ function InschrijfModal({
   const [err, setErr] = useState2(false);
   const [ftype, setFtype] = useState2("prive");
   const [errs, setErrs] = useState2({});
+  const [kEl, setKEl] = useState2([]);
+  const [kSe, setKSe] = useState2({});
   if (!open) return null;
+  const KZ_EL = [{ id: "finance", naam: "Organisatie van de praktijk", ne: 10 }, { id: "voeding", naam: "Voeding in sport, revalidatie en herstel", ne: 10 }, { id: "pijn", naam: "Complexe pijn: begrijpen en in beweging brengen", ne: 6 }];
+  const KZ_SE = [{ nr: "1", naam: "Manuele Therapie Refresher: Cx en Tx", datum: "di 9 maart" }, { nr: "2", naam: "BPPV & duizeligheid", datum: "di 11 mei" }, { nr: "3", naam: "Ucx & hoofdpijn", datum: "di 8 juni" }, { nr: "4", naam: "Manuele Therapie Refresher: Lx en extremiteiten", datum: "di 21 september" }, { nr: "5", naam: "Organisatie van de praktijk", datum: "di 9 november" }];
+  const neEl = KZ_EL.filter(x => kEl.includes(x.id)).reduce((a, x) => a + x.ne, 0);
+  const neElTelt = Math.min(neEl, 24);
+  const neSe = Object.keys(kSe).length * 8;
+  const neTot = neElTelt + neSe;
+  const toggleEl = id => setKEl(kEl.includes(id) ? kEl.filter(x => x !== id) : [...kEl, id]);
+  const setVorm = (nr, v) => { const n = { ...kSe }; if (v) n[nr] = v; else delete n[nr]; setKSe(n); };
   const F = (name, label, {
     hint,
     ...p
@@ -1777,6 +1802,8 @@ function InschrijfModal({
     const data = Object.fromEntries(new FormData(e.target));
     data.opleiding = "jaartraject";
     data.factuur_type = ftype;
+    data.keuze = { elearnings: kEl, sessies: kSe };
+    if (neTot < 40) { setErrs({ keuze: "Kies samen minstens 40 punten. Via e-learning tellen er maximaal 24 mee." }); setBusy(false); return; }
     fetch('/api/inschrijving', {
       method: 'POST',
       headers: {
@@ -1814,7 +1841,7 @@ function InschrijfModal({
     size: 18
   })), !done ? React.createElement(React.Fragment, null, React.createElement("h3", null, "Schrijf je in"), React.createElement("p", {
     className: "sub"
-  }, "Volledig jaartraject — 5 avondsessies + 2 peer reviews + begeleiding."), React.createElement("form", {
+  }, "Jaartraject 2027 — kies zelf hoe je aan je 40 punten komt, plus 2 peer reviews en begeleiding."), React.createElement("form", {
     onSubmit: submit
   }, React.createElement("input", {
     name: "website",
@@ -1853,6 +1880,41 @@ function InschrijfModal({
     placeholder: "0470 12 34 56",
     autoComplete: "tel"
   })), React.createElement("div", {
+    className: "form-section"
+  }, "Jouw keuze"), React.createElement("p", {
+    className: "kz-uitleg"
+  }, "Kies je e-learnings (samen maximaal 24 punten) en de live opleidingen die je wil volgen, fysiek of als webinar. Samen minstens 40 punten. Daarnaast mag je ook de andere live opleidingen meevolgen."), React.createElement("div", {
+    className: "kz-lijst"
+  }, KZ_EL.map(x => React.createElement("label", {
+    key: x.id,
+    className: "kz-el" + (kEl.includes(x.id) ? " on" : "")
+  }, React.createElement("input", {
+    type: "checkbox",
+    checked: kEl.includes(x.id),
+    onChange: () => toggleEl(x.id)
+  }), React.createElement("span", {
+    className: "kz-n"
+  }, "E-learning: ", x.naam), React.createElement("span", {
+    className: "kz-p"
+  }, x.ne, " p")))), React.createElement("div", {
+    className: "kz-lijst"
+  }, KZ_SE.map(x => React.createElement("div", {
+    key: x.nr,
+    className: "kz-se" + (kSe[x.nr] ? " on" : "")
+  }, React.createElement("span", {
+    className: "kz-n"
+  }, React.createElement("b", null, x.naam), React.createElement("small", null, x.datum, " · 8 p")), React.createElement("span", {
+    className: "kz-seg"
+  }, [["", "Niet"], ["fysiek", "Fysiek"], ["online", "Webinar"]].map(([v, l]) => React.createElement("button", {
+    key: v || "x",
+    type: "button",
+    className: (kSe[x.nr] || "") === v ? "on" : "",
+    onClick: () => setVorm(x.nr, v)
+  }, l)))))), React.createElement("div", {
+    className: "kz-tel" + (neTot >= 40 ? " ok" : "")
+  }, "Jouw punten: ", React.createElement("b", null, neTot, " / 40"), neEl > 24 ? " (via e-learning tellen er maximaal 24 mee)" : ""), errs.keuze ? React.createElement("div", {
+    className: "field-err"
+  }, errs.keuze) : null, React.createElement("div", {
     className: "form-section"
   }, "Facturatie"), React.createElement("div", {
     className: "seg",
@@ -1933,7 +1995,7 @@ function InschrijfModal({
     style: {
       marginTop: 10
     }
-  }, "We bevestigen je inschrijving binnen twee werkdagen per e-mail, samen met de betaalinstructies en de data van de vijf avondsessies."), React.createElement("button", {
+  }, "We bevestigen je inschrijving binnen twee werkdagen per e-mail, samen met de betaalinstructies. Zodra je betaling binnen is, krijg je een inloglink voor je eigen portaal met je gekozen e-learnings en opleidingen."), React.createElement("button", {
     className: "btn btn-accent btn-block",
     onClick: close,
     style: {

@@ -10,7 +10,7 @@ De site staat achter een wachtwoord zolang ze nog niet af is. Het wachtwoord sta
 - Altijd vrij: `/img/*`, `/vendor/*` (zie `PUBLIC` in de code).
 - Uitloggen: `/__logout`.
 - Code: `functions/_middleware.js` (Cloudflare) en `netlify/edge-functions/gate.js` (Netlify) — hou beide gelijk.
-- Weghalen bij lancering: verwijder beide bestanden, `_routes.json` en het `[[edge_functions]]`-blok in `netlify.toml`.
+- Bij lancering: **`functions/_middleware.js` niet verwijderen**: het beschermt ook het cursistenportaal en de e-learnings. Enkel `SITE_PASSWORD` weghalen is niet genoeg om de site te openen; pas daarvoor de laatste regels van `gate()` aan (algemeen wachtwoordscherm). Netlify wordt niet meer gebruikt.
 
 ## Statistieken (cookievrij)
 
@@ -37,5 +37,17 @@ Tips:
 - **Beheer: colleo.be/beheer.** Log in via colleo.be/login met `info@colleo.be` en het beheerwachtwoord. Overzicht van alle inschrijvingen, status (nog niet betaald / betaald / geannuleerd), notities en export naar CSV.
 - **Eenmalig instellen in Cloudflare:** Settings → Variables and Secrets → `ADMIN_PASSWORD` (Secret) = beheerwachtwoord. Nooit in de code zetten: deze repository is openbaar. Optioneel `ADMIN_EMAIL` als het beheeradres ooit wijzigt.
 - Code: `functions/api/_app.js` (database, login, controles), `login.js`, `logout.js`, `beheer.js`, `beheer.html`.
-- Cursistenaccounts bestaan nog niet: andere e-mailadressen komen voorlopig in het prototype-portaal (gegevens enkel in de browser).
+
 - De prijs wordt op de server bepaald (`OPLEIDINGEN` in `_app.js`), niet in de browser. Btw: Colleo valt voorlopig onder de vrijstelling voor kleine ondernemingen; bij overschrijding van € 25.000 omzet moet dit aangepast worden (prijsvermelding en factuur).
+
+## Aanbod, keuzes en cursistenaccounts
+
+- **Aanbod en prijzen** staan op één plek: `functions/api/_app.js` (`PRIJS`, `ELEARNINGS`, `SESSIES`, `OPLEIDINGSJAAR`). Jaartraject €850, losse e-learning €150, losse live opleiding €195.
+- **Jaartraject:** bij inschrijving kiest de deelnemer e-learnings (samen max. 24 punten tellen mee) en live opleidingen (fysiek of webinar), samen minstens 40 punten. De server controleert dat. Alle live opleidingen mag hij meevolgen; de keuze dient voor planning en toegang.
+- **Losse aankoop:** knop op de e-learningpagina en per opleiding op de programmapagina (`koop.js`).
+- **Toegang:** zodra een inschrijving in het beheer op "Betaald" komt, krijgt de cursist toegang tot zijn e-learnings (tabel `toegang`): jaartraject tot 31/12 van het opleidingsjaar, losse e-learning tot 31/12 van het jaar van aankoop. "Geannuleerd" neemt de toegang weer weg. Later doet de Mollie-betaling dit automatisch.
+- **Inloggen zonder wachtwoord:** op colleo.be/login vult de cursist zijn e-mailadres in en krijgt een eenmalige inloglink (30 min geldig). Na betaling stuurt het beheer automatisch een welkomstmail met link (7 dagen geldig). In het beheer kan je per inschrijving ook zelf een inloglink kopiëren.
+- **Portaal per account:** `/portaal`, `/profiel`, `/les` en de e-learnings zijn enkel voor ingelogde cursisten (het team met het sitewachtwoord ziet een voorbeeldweergave). De voortgang wordt op de server bewaard (tabel `gebruiker_data`, via `sync.js` en `/api/data`), dus op elk toestel dezelfde.
+- **Demo:** `/demo` toont het portaal met voorbeeldgegevens; niets is aanklikbaar of wordt bewaard.
+- **E-mail versturen** gebeurt via de eigen mailbox (SMTP met TLS). Instellen in Cloudflare → Variables and Secrets: `SMTP_HOST`, `SMTP_PORT` (465), `SMTP_USER` (info@colleo.be) en `SMTP_PASS` (Secret). Zolang dat niet ingesteld is, worden er geen mails verstuurd en kopieer je de inloglink in het beheer.
+- E-learning Complexe pijn: het gedeelde `ELEARNING_PASSWORD` blijft werken voor de groep van 2026.

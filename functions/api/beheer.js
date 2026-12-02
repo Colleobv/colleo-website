@@ -1,6 +1,9 @@
 // GET  /api/beheer            — alle inschrijvingen + totalen (enkel beheer)
 // POST /api/beheer {id, status?, opmerking?} — status of notitie aanpassen
-import { appDb, json, isAdmin, sameOrigin, clean, OPLEIDINGEN } from "./_app.js";
+//   status "betaald" geeft toegang tot de gekozen e-learnings en mailt een inloglink; "geannuleerd" neemt de toegang weg.
+// POST /api/beheer {id, actie: "inloglink"} — maakt een inloglink (7 dagen geldig) om zelf door te sturen
+import { appDb, json, isAdmin, sameOrigin, clean, OPLEIDINGEN, ELEARNINGS, SESSIES, VORMEN, PRIJS, geefToegang, neemToegangWeg, maakInloglink } from "./_app.js";
+import { stuurMail, inlogMail, mailKlaar } from "./_mail.js";
 
 const STATUSSEN = ["nieuw", "betaald", "geannuleerd"];
 
@@ -9,7 +12,8 @@ export async function onRequestGet({ request, env }) {
   const d = await appDb(env);
   if (!d) return json({ error: "no_db", message: "De database (STATS_DB) is niet gekoppeld." }, 503);
   const { results } = await d.prepare(`SELECT * FROM inschrijving ORDER BY ts DESC LIMIT 5000`).all();
-  return json({ opleidingen: OPLEIDINGEN, statussen: STATUSSEN, inschrijvingen: results || [] });
+  const { results: toegang } = await d.prepare(`SELECT email, item, tot, inschrijving_id FROM toegang`).all();
+  return json({ opleidingen: OPLEIDINGEN, elearnings: ELEARNINGS, sessies: SESSIES, vormen: VORMEN, prijzen: PRIJS, statussen: STATUSSEN, inschrijvingen: results || [], toegang: toegang || [], mail: mailKlaar(env) });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -21,6 +25,12 @@ export async function onRequestPost({ request, env }) {
   try { b = await request.json(); } catch { return json({ error: "body" }, 400); }
   const id = String(b.id || "");
   if (!id) return json({ error: "id" }, 400);
+  if (b.actie === "inloglink") {
+    const row = await d.prepare(`SELECT email, status FROM inschrijving WHERE id = ?`).bind(id).first();
+    if (!row) return json({ error: "onbekend" }, 404);
+    return json({ ok: true, link: await maakInloglink(d, request, row.email, 7 * 24 * 60) });
+  }
+  const voor = await d.prepare(`SELECT status FROM inschrijving WHERE id = ?`).bind(id).first();
   const sets = [], args = [];
   if (b.status !== undefined) {
     if (!STATUSSEN.includes(b.status)) return json({ error: "status" }, 400);
@@ -32,5 +42,16 @@ export async function onRequestPost({ request, env }) {
   const res = await d.prepare(`UPDATE inschrijving SET ${sets.join(", ")} WHERE id = ?`).bind(...args, id).run();
   if (!res.meta?.changes) return json({ error: "onbekend" }, 404);
   const row = await d.prepare(`SELECT * FROM inschrijving WHERE id = ?`).bind(id).first();
-  return json({ ok: true, inschrijving: row });
+  let mail = null;
+  if (b.status === "betaald" && voor?.status !== "betaald") {
+    const items = await geefToegang(d, row);
+    if (mailKlaar(env)) {
+      const link = await maakInloglink(d, request, row.email, 7 * 24 * 60);
+      const namen = [OPLEIDINGEN[row.opleiding]?.naam, ...items.map((x) => "E-learning: " + ELEARNINGS[x].naam)].filter((v, i, a) => v && a.indexOf(v) === i);
+      mail = await stuurMail(env, { to: row.email, ...inlogMail({ voornaam: row.voornaam, link, welkom: true, items: namen }) });
+    }
+  } else if (b.status && b.status !== "betaald" && voor?.status === "betaald") {
+    await neemToegangWeg(d, id);
+  }
+  return json({ ok: true, inschrijving: row, mail });
 }

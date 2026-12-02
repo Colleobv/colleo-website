@@ -282,7 +282,7 @@
           "<dt>RIZIV-nummer</dt><dd>" + esc(r.riziv) + "</dd>" +
           "<dt>Opleiding</dt><dd>" + esc(opNaam(r.opleiding)) + "</dd>" +
           "<dt>Bedrag</dt><dd>" + euro(r.bedrag) + "</dd>" +
-        "</dl>" +
+        "</dl>" + keuzeHtml(r) +
         '<div class="sec">Facturatie</div><dl>' +
           "<dt>Op naam van</dt><dd>" + (r.factuur_type === "onderneming" ? esc(r.bedrijf) : esc(naam(r)) + " (privé)") + "</dd>" +
           (r.factuur_type === "onderneming" ? "<dt>Ondernemingsnr.</dt><dd>" + esc(r.ondernemingsnr) + "</dd>" : "") +
@@ -293,11 +293,34 @@
         '<label for="pst">Status</label><select id="pst">' + data.statussen.map(function (k) { return '<option value="' + k + '"' + (r.status === k ? " selected" : "") + ">" + STATUS[k] + "</option>"; }).join("") + "</select>" +
         '<label for="pnote">Notitie (enkel voor Jan en Koen)</label><textarea id="pnote" placeholder="bv. betaald via overschrijving op 3/12">' + esc(r.opmerking || "") + "</textarea>" +
         '<div style="margin-top:12px"><button class="btn primary" id="psave" type="button">Opslaan</button></div><div class="saved" id="psaved"></div>' +
+        '<p class="meta" style="margin-top:8px">Op "Betaald" zetten geeft toegang tot de gekozen e-learnings' + (data.mail ? ' en stuurt automatisch een inloglink.' : '. Automatische mails zijn nog niet ingesteld: kopieer dan hieronder de inloglink en stuur hem zelf door.') + '</p>' +
+        '<div class="sec">Portaal</div>' +
+        '<button class="btn" id="plink" type="button">Inloglink kopiëren</button><div class="saved" id="plinkok"></div>' +
+        '<p class="meta" style="margin-top:6px">Persoonlijke link, 7 dagen geldig en één keer te gebruiken. Daarna logt de cursist in via colleo.be/login.</p>' +
       "</div>";
     $("panel").classList.add("on"); $("panel").setAttribute("aria-hidden", "false"); $("scrim").classList.add("on");
     $("px").addEventListener("click", closePanel);
     $("psave").addEventListener("click", function () { save(r.id); });
+    $("plink").addEventListener("click", function () {
+      var b = $("plink"); b.disabled = true;
+      fetch("/api/beheer", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: r.id, actie: "inloglink" }) })
+        .then(function (x) { return x.json(); })
+        .then(function (j) { if (!j.link) throw new Error(); return navigator.clipboard.writeText(j.link).then(function () { $("plinkok").textContent = "Gekopieerd. Plak hem in een mail naar " + r.email + "."; }, function () { $("plinkok").textContent = j.link; }); })
+        .catch(function () { $("plinkok").textContent = "Dat lukte niet."; })
+        .finally(function () { b.disabled = false; });
+    });
     $("px").focus();
+  }
+  function keuzeHtml(r) {
+    var k = null; try { k = JSON.parse(r.keuze || "null"); } catch (e) {}
+    if (!k) return "";
+    var h = '<div class="sec">Keuze</div><dl>';
+    (k.elearnings || []).forEach(function (x) { h += "<dt>E-learning</dt><dd>" + esc((data.elearnings[x] || {}).naam || x) + " (" + ((data.elearnings[x] || {}).ne || "?") + " p)</dd>"; });
+    Object.keys(k.sessies || {}).forEach(function (nr) { var se = data.sessies[nr] || {}; h += "<dt>" + esc(se.datum || ("Sessie " + nr)) + "</dt><dd>" + esc(se.naam || "") + " — " + esc((data.vormen || {})[k.sessies[nr]] || k.sessies[nr]) + "</dd>"; });
+    if (k.punten) h += "<dt>Punten</dt><dd>" + k.punten + "</dd>";
+    var toe = (data.toegang || []).filter(function (t) { return t.inschrijving_id === r.id; });
+    if (toe.length) h += "<dt>Toegang</dt><dd>" + toe.map(function (t) { return esc((data.elearnings[t.item] || {}).naam || t.item) + " tot " + new Date(t.tot).toLocaleDateString("nl-BE"); }).join("<br>") + "</dd>";
+    return h + "</dl>";
   }
   function closePanel() { openId = null; $("panel").classList.remove("on"); $("panel").setAttribute("aria-hidden", "true"); $("scrim").classList.remove("on"); }
   $("scrim").addEventListener("click", closePanel);
@@ -310,7 +333,10 @@
       .then(function (j) {
         var i = data.inschrijvingen.findIndex(function (x) { return x.id === id; });
         if (i > -1) data.inschrijvingen[i] = j.inschrijving;
-        render(); openPanel(id); $("psaved").textContent = "Opgeslagen.";
+        return fetch("/api/beheer", { credentials: "same-origin" }).then(function (x) { return x.json(); }).then(function (all) {
+          data = all; render(); openPanel(id);
+          $("psaved").textContent = "Opgeslagen." + (j.mail ? (j.mail.ok ? " Inloglink gemaild naar de cursist." : " Mail versturen lukte niet: kopieer de inloglink hieronder.") : "");
+        });
       })
       .catch(function (e) { btn.disabled = false; if (e.message) { $("psaved").style.color = "var(--danger)"; $("psaved").textContent = e.message; } });
   }
@@ -319,7 +345,7 @@
     if (!data) return;
     var cols = [["Datum", function (r) { return new Date(r.ts).toISOString().slice(0, 10); }], ["Voornaam", "voornaam"], ["Achternaam", "achternaam"], ["E-mail", "email"], ["Gsm", "telefoon"], ["RIZIV", "riziv"], ["Pro-Q-Kine-code", function (r) { return pqk(r); }],
       ["Opleiding", function (r) { return opNaam(r.opleiding); }], ["Factuur op", function (r) { return r.factuur_type === "onderneming" ? "Onderneming" : "Privé"; }], ["Onderneming", "bedrijf"], ["Ondernemingsnummer", "ondernemingsnr"],
-      ["Straat", "straat"], ["Postcode", "postcode"], ["Gemeente", "gemeente"], ["Bedrag", function (r) { return ((r.bedrag || 0) / 100).toFixed(2).replace(".", ","); }], ["Status", function (r) { return STATUS[r.status]; }], ["Notitie", "opmerking"]];
+      ["Straat", "straat"], ["Postcode", "postcode"], ["Gemeente", "gemeente"], ["Bedrag", function (r) { return ((r.bedrag || 0) / 100).toFixed(2).replace(".", ","); }], ["Status", function (r) { return STATUS[r.status]; }], ["Keuze", function (r) { var k = null; try { k = JSON.parse(r.keuze || "null"); } catch (e) {} if (!k) return ""; return (k.elearnings || []).map(function (x) { return "E-learning " + x; }).concat(Object.keys(k.sessies || {}).map(function (n) { return "Sessie " + n + " " + k.sessies[n]; })).join(", "); }], ["Notitie", "opmerking"]];
     var cell = function (v) { v = v == null ? "" : String(v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     var lines = [cols.map(function (c) { return c[0]; }).join(";")].concat(rows().map(function (r) {
       return cols.map(function (c) { return cell(typeof c[1] === "function" ? c[1](r) : r[c[1]]); }).join(";");
