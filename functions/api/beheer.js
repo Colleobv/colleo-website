@@ -4,6 +4,7 @@
 // POST /api/beheer {id, actie: "inloglink"} — maakt een inloglink (7 dagen geldig) om zelf door te sturen
 import { appDb, json, isAdmin, sameOrigin, clean, adminEmail, OPLEIDINGEN, ELEARNINGS, SESSIES, VORMEN, PRIJS, geefToegang, neemToegangWeg, maakInloglink } from "./_app.js";
 import { stuurMail, inlogMail, mailKlaar } from "./_mail.js";
+import { voorbeeldHerinnering } from "./_herinnering.js";
 import { naBetaling, maakFactuur, billitKlaar, mollieKlaar, overschrijvingKlaar, controleerOverschrijvingen, koppelBillitMelding } from "./_betaling.js";
 
 const STATUSSEN = ["nieuw", "betaald", "geannuleerd"];
@@ -30,6 +31,12 @@ export async function onRequestPost({ request, env }) {
     const link = new URL("/login", request.url).toString();
     const r = await stuurMail(env, { to, ...inlogMail({ voornaam: "Koen", link, welkom: true, items: [OPLEIDINGEN.jaartraject.naam, "E-learning: " + ELEARNINGS.voeding.naam] }) });
     return json({ ...r, to });
+  }
+  if (b.actie === "testherinnering") {
+    const to = adminEmail(env);
+    if (!mailKlaar(env)) return json({ ok: false, reden: "De mailinstellingen zijn niet volledig." });
+    try { return json({ ...(await stuurMail(env, { to, ...voorbeeldHerinnering(String(b.sessie || "1")) })), to }); }
+    catch (e) { return json({ ok: false, reden: "Versturen lukte niet (" + e.message + ").", to }); }
   }
   if (b.actie === "controleer") {
     if (!billitKlaar(env)) return json({ ok: false, fout: "Billit is nog niet gekoppeld." });

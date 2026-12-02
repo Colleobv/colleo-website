@@ -213,6 +213,8 @@
         (data.billit ? '<button class="btn" id="bcheck" type="button">Overschrijvingen controleren in Billit</button> <button class="btn" id="bhook" type="button">Billit-melding koppelen (eenmalig)</button><div class="saved" id="bok"></div>' +
           '<p class="meta" style="margin-top:6px">Staat de factuur in Billit op betaald, dan komt de inschrijving hier op "Betaald" en krijgt de cursist toegang en een welkomstmail. Met de eenmalige koppeling gebeurt dat vanzelf; de knop "controleren" kan altijd.</p>' : "") +
       "</div>" +
+      '<div class="card" style="margin-bottom:16px"><h2>Herinneringsmail</h2><p class="sub">Een week voor elke fysieke opleiding krijgen de deelnemers die "fysiek" kozen automatisch een mail met de locatie (Bodyworld, Putte), de timetable en praktische afspraken.</p>' +
+        '<button class="btn" id="htest" type="button">Stuur mij een voorbeeld</button><div class="saved" id="hok"></div></div>' +
       '<div class="card" style="margin-bottom:16px" id="pqk"></div>' +
       '<div class="card">' +
         '<div class="tools"><input type="search" id="q" placeholder="Zoek op naam, e-mail, RIZIV, onderneming…" value="' + esc(filter.q) + '">' +
@@ -240,6 +242,13 @@
         })
         .catch(function () { $("bok").textContent = "Dat lukte niet."; knop.disabled = false; });
     }
+    $("htest").addEventListener("click", function () {
+      var k = $("htest"); k.disabled = true; $("hok").textContent = "Bezig…";
+      fetch("/api/beheer", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ actie: "testherinnering" }) })
+        .then(function (x) { return x.json(); })
+        .then(function (j) { $("hok").textContent = j.ok ? "Voorbeeld verstuurd naar " + j.to + "." : (j.reden || "Versturen lukte niet."); k.disabled = false; })
+        .catch(function () { $("hok").textContent = "Dat lukte niet."; k.disabled = false; });
+    });
     if ($("bcheck")) $("bcheck").addEventListener("click", function () { actie("controleer", $("bcheck")); });
     if ($("bhook")) $("bhook").addEventListener("click", function () { actie("billitmelding", $("bhook")); });
   }

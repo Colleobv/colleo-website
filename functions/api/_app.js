@@ -50,6 +50,13 @@ const SCHEMA = [
     iter INTEGER NOT NULL,
     ts INTEGER NOT NULL
   )`,
+  `CREATE TABLE IF NOT EXISTS herinnering (
+    inschrijving_id TEXT NOT NULL,
+    sessie TEXT NOT NULL,
+    email TEXT NOT NULL,
+    ts INTEGER NOT NULL,
+    PRIMARY KEY (inschrijving_id, sessie)
+  )`,
   `CREATE TABLE IF NOT EXISTS login_token (
     hash TEXT PRIMARY KEY,
     email TEXT NOT NULL,
@@ -95,13 +102,15 @@ export const ELEARNINGS = {
 };
 // Per opleiding later aan te vullen: slides: "https://…" (link naar de slides, verschijnt dan in het portaal).
 export const SESSIES = {
-  1: { naam: "Manuele Therapie Refresher: Cx en Tx", datum: "di 9 maart 2027", ne: 8 },
-  2: { naam: "BPPV, duizeligheid & Ucx-hoofdpijn", datum: "di 11 mei 2027", ne: 8 },
-  3: { naam: "Oefentherapie onderste lidmaat", datum: "di 8 juni 2027", ne: 8 },
-  4: { naam: "Manuele Therapie Refresher: Lx en extremiteiten", datum: "di 21 september 2027", ne: 8 },
-  5: { naam: "Organisatie van de praktijk – boekhouding", datum: "di 9 november 2027", ne: 8, enkelOnline: true },
+  1: { naam: "Manuele Therapie Refresher: Cx en Tx", datum: "di 9 maart 2027", dag: "2027-03-09", ne: 8 },
+  2: { naam: "BPPV, duizeligheid & Ucx-hoofdpijn", datum: "di 11 mei 2027", dag: "2027-05-11", ne: 8 },
+  3: { naam: "Oefentherapie onderste lidmaat", datum: "di 8 juni 2027", dag: "2027-06-08", ne: 8 },
+  4: { naam: "Manuele Therapie Refresher: Lx en extremiteiten", datum: "di 21 september 2027", dag: "2027-09-21", ne: 8 },
+  5: { naam: "Organisatie van de praktijk – boekhouding", datum: "di 9 november 2027", dag: "2027-11-09", ne: 8, enkelOnline: true },
 };
-export const VORMEN = { fysiek: "Fysiek in Putte", online: "Live online (webinar)" };
+// Locatie van de fysieke opleidingen.
+export const LOCATIE = { naam: "Bodyworld", adres: "Tinstraat 42, 2580 Putte", kaart: "https://www.google.com/maps/search/?api=1&query=Bodyworld%2C+Tinstraat+42%2C+2580+Putte" };
+export const VORMEN = { fysiek: "Fysiek in Putte (Bodyworld)", online: "Live online (webinar)" };
 
 // Wat je kan kopen: "jaartraject", "elearning-<id>" of "sessie-<nr>".
 export const OPLEIDINGEN = {

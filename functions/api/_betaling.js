@@ -75,7 +75,7 @@ export async function naBetaling(env, d, request, row, { factuur = true } = {}) 
   if (mailKlaar(env)) {
     const link = await maakInloglink(d, request, row.email, 7 * 24 * 60, true);
     const namen = [OPLEIDINGEN[row.opleiding]?.naam, ...items.map((x) => "E-learning: " + ELEARNINGS[x].naam)].filter((v, i, a) => v && a.indexOf(v) === i);
-    mail = await stuurMail(env, { to: row.email, ...inlogMail({ voornaam: row.voornaam, link, welkom: true, items: namen }) });
+    try { mail = await stuurMail(env, { to: row.email, ...inlogMail({ voornaam: row.voornaam, link, welkom: true, items: namen }) }); } catch (e) { mail = { ok: false, reden: e.message }; }
   }
   if (factuur && billitKlaar(env) && !row.factuur_id) fact = await maakFactuur(env, d, row);
   return { mail, factuur: fact };
@@ -178,7 +178,7 @@ export async function startOverschrijving(env, d, request, row) {
   let factuur = null;
   if (billitKlaar(env)) factuur = await maakFactuur(env, d, r);
   if (mailKlaar(env)) {
-    await stuurMail(env, { to: row.email, ...overschrijvingMail({ voornaam: row.voornaam, naam: OPLEIDINGEN[row.opleiding]?.naam || row.opleiding, ...info }) });
+    try { await stuurMail(env, { to: row.email, ...overschrijvingMail({ voornaam: row.voornaam, naam: OPLEIDINGEN[row.opleiding]?.naam || row.opleiding, ...info }) }); } catch {}
   }
   return { ...info, factuur };
 }

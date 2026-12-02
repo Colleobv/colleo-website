@@ -81,3 +81,13 @@ Code: `functions/api/_betaling.js` (alles over betalen en factureren), `mollie.j
 - "Overschrijvingen controleren in Billit": kijkt alle openstaande overschrijvingen na (werkt altijd, ook zonder melding).
 - Per inschrijving: betaalwijze, mededeling en factuurnummer; knop "Factuur maken en versturen" voor wie manueel op betaald werd gezet; bij manueel op "Betaald" zetten kan je de factuur ook laten maken.
 - Lukt een factuur niet, dan staat de reden in de notitie van die inschrijving.
+
+## Herinneringsmail voor fysieke opleidingen
+
+Een week voor elke fysieke opleiding krijgen betaalde deelnemers die "fysiek" kozen (jaartraject of avondopleiding) automatisch een mail met de locatie (Bodyworld, Tinstraat 42, 2580 Putte), de timetable (18u30 ontvangst, 19u00 stipt begin, 22u00 einde) en praktische afspraken.
+
+- Tekst: `herinneringMail` in `functions/api/_mail.js`. Locatie: `LOCATIE` in `_app.js`. Datums: `dag` per sessie in `SESSIES`.
+- Logica: `functions/api/_herinnering.js`; elke deelnemer krijgt per opleiding één mail (tabel `herinnering`). Wie zich later inschrijft, krijgt de mail bij de volgende ronde.
+- Elke ochtend opgeroepen door GitHub Actions (`.github/workflows/herinneringen.yml`). Handmatig starten: GitHub → Actions → "Herinneringen opleidingen" → Run workflow.
+- Voorbeeld naar info@colleo.be: knop "Stuur mij een voorbeeld" in het beheer.
+- Opleidingen die enkel online doorgaan (`enkelOnline`), krijgen deze mail niet.
