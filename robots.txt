@@ -1,0 +1,13 @@
+User-agent: *
+Disallow: /beheer
+Disallow: /statistieken
+Disallow: /portaal
+Disallow: /profiel
+Disallow: /les$
+Disallow: /les.html
+Disallow: /login
+Disallow: /wachtwoord
+Disallow: /demo
+Disallow: /api/
+
+Sitemap: https://colleo.be/sitemap.xml

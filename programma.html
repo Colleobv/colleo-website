@@ -4,6 +4,19 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Colleo — Jaarprogramma 2027 in detail</title>
+<meta name="description" content="Het Colleo-jaarprogramma 2027: vijf praktijkgerichte avondsessies (fysiek in Putte of live online), e-learnings naar keuze en 2 online peer reviews." />
+<link rel="canonical" href="https://colleo.be/programma" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Colleo" />
+<meta property="og:locale" content="nl_BE" />
+<meta property="og:title" content="Colleo — Jaarprogramma 2027 in detail" />
+<meta property="og:description" content="Het Colleo-jaarprogramma 2027: vijf praktijkgerichte avondsessies (fysiek in Putte of live online), e-learnings naar keuze en 2 online peer reviews." />
+<meta property="og:url" content="https://colleo.be/programma" />
+<meta property="og:image" content="https://colleo.be/img/deel.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Colleo — Bijscholing voor kiné, door kiné" />
+<meta name="twitter:card" content="summary_large_image" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -516,13 +529,7 @@ p { margin: 0; text-wrap: pretty; }
 <nav class="nav" id="nav">
   <div class="wrap nav-inner">
     <a class="brand" href="index.html"><span class="dot">C</span>Colleo</a>
-    <div class="nav-links">
-      <a href="programma.html" style="color:var(--navy)">Jaarprogramma</a>
-      <a href="opleidingen.html">Avondopleidingen</a>
-      <a href="elearnings.html">E-learnings</a>
-      <a href="over-ons.html">Over ons</a>
-      <a href="contact.html">Contact</a>
-    </div>
+    <div class="nav-links"></div>
     <div class="nav-cta">
       <a class="nav-login" href="login.html">Inloggen</a>
       <a class="btn btn-primary" href="index.html#voordeel">Schrijf je in <span class="arr" id="navArr"></span></a>
@@ -639,18 +646,7 @@ p { margin: 0; text-wrap: pretty; }
 <footer class="footer">
   <div class="wrap footer-inner">
     <a class="brand" href="index.html"><span class="dot">C</span>Colleo</a>
-    <div class="footer-links">
-      <a href="programma.html">Jaarprogramma</a>
-      <a href="opleidingen.html">Avondopleidingen</a>
-      <a href="elearnings.html">E-learnings</a>
-      <a href="over-ons.html">Over ons</a>
-      <a href="lesgever.html">Word lesgever</a>
-      <a href="faq.html">FAQ</a>
-      <a href="contact.html">Contact</a>
-      <a href="login.html">Inloggen</a>
-      <a href="voorwaarden.html">Voorwaarden</a>
-      <a href="privacy.html">Privacy</a>
-    </div>
+    <div class="footer-links"></div>
     <div class="muted">Colleo BV · BE 1043.280.629 · Berchem</div>
   </div>
 </footer>
@@ -970,28 +966,7 @@ window.Colleo = (function () {
   const nav = document.getElementById('nav');
   addEventListener('scroll', function () { nav.classList.toggle('scrolled', scrollY > 12); }, { passive: true });
 </script>
-<script id="colleo-nav-js">
-(function () {
-  var ICON_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
-  var ICON_CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-  function ensure() {
-    var cta = document.querySelector('.nav .nav-cta');
-    if (!cta || !document.querySelector('.nav .nav-links') || cta.querySelector('.nav-burger')) return;
-    var b = document.createElement('button');
-    b.className = 'nav-burger'; b.type = 'button'; b.setAttribute('aria-label', 'Menu openen'); b.innerHTML = ICON_OPEN;
-    b.addEventListener('click', function () {
-      var open = document.body.classList.toggle('menu-open');
-      b.innerHTML = open ? ICON_CLOSE : ICON_OPEN; b.setAttribute('aria-label', open ? 'Menu sluiten' : 'Menu openen');
-    });
-    cta.appendChild(b);
-  }
-  document.addEventListener('click', function (e) {
-    if (e.target.closest && e.target.closest('.nav-links a')) document.body.classList.remove('menu-open');
-  });
-  ensure();
-  new MutationObserver(ensure).observe(document.body, { childList: true, subtree: true });
-})();
-</script>
+<script src="/menu.js"></script>
 <script src="/s.js" defer></script>
 <script src="koop.js"></script>
 </body>

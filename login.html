@@ -962,28 +962,7 @@ window.Colleo = (function () {
     }).catch(function (err) { errEl.textContent = err.message; errEl.hidden = false; });
   });
 </script>
-<script id="colleo-nav-js">
-(function () {
-  var ICON_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
-  var ICON_CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-  function ensure() {
-    var cta = document.querySelector('.nav .nav-cta');
-    if (!cta || !document.querySelector('.nav .nav-links') || cta.querySelector('.nav-burger')) return;
-    var b = document.createElement('button');
-    b.className = 'nav-burger'; b.type = 'button'; b.setAttribute('aria-label', 'Menu openen'); b.innerHTML = ICON_OPEN;
-    b.addEventListener('click', function () {
-      var open = document.body.classList.toggle('menu-open');
-      b.innerHTML = open ? ICON_CLOSE : ICON_OPEN; b.setAttribute('aria-label', open ? 'Menu sluiten' : 'Menu openen');
-    });
-    cta.appendChild(b);
-  }
-  document.addEventListener('click', function (e) {
-    if (e.target.closest && e.target.closest('.nav-links a')) document.body.classList.remove('menu-open');
-  });
-  ensure();
-  new MutationObserver(ensure).observe(document.body, { childList: true, subtree: true });
-})();
-</script>
+<script src="/menu.js"></script>
 <script src="/s.js" defer></script>
 </body>
 </html>
