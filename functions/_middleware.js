@@ -177,7 +177,10 @@ async function gate(request, password, elearnPassword, next, env) {
   if (CURSIST.test(path) || item) {
     const d = user ? await appDb(env) : null;
     if (user && d && (!item || (await heeftToegang(d, user, item)))) return metCursist(await next(), await cursistInfo(d, user));
-    if (hasSite || (await isAdmin(request, env))) return withNoindex(); // team: voorbeeldweergave
+    if (hasSite || (await isAdmin(request, env))) { // team: voorbeeldweergave
+      if (/^\/portaal(\.html)?\/?$/.test(path)) return metTeamVoorbeeld(await withNoindex());
+      return withNoindex();
+    }
     if (item && ELEARNING.some((re) => re.test(path))) {
       // groep 2026: gedeeld e-learningwachtwoord werkt tot en met 31 december 2026, daarna niet meer
       if (Date.now() > EINDE_GROEP_2026) {
@@ -197,6 +200,15 @@ async function gate(request, password, elearnPassword, next, env) {
   //   if (hasSite) return withNoindex();
   //   return loginPage(path + url.search);
   return next();
+}
+
+// Team (beheerder) op het portaal: toon alle e-learnings zoals een cursist ze ziet, zonder iets te bewaren.
+function metTeamVoorbeeld(res) {
+  const data = JSON.stringify({ toegang: Object.entries(ELEARNINGS).map(([item, e]) => ({ item, ...e })) }).replace(/</g, "\\u003c");
+  const out = new HTMLRewriter().on("head", {
+    element(el) { el.prepend(`<script>window.__COLLEO_TEAM=${data};</script>`, { html: true }); },
+  }).transform(res);
+  return new Response(out.body, out);
 }
 
 // Zet de gegevens van de ingelogde cursist bovenaan de pagina; /sync.js zet ze klaar voor de pagina

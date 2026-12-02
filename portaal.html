@@ -1271,8 +1271,18 @@ if (Colleo.requireAuth()) {
 <script src="/s.js" defer></script>
 <script>/* Colleo — keuze, e-learnings en aankopen van de ingelogde cursist */
 (function () {
-  var C = window.__COLLEO; if (!C) return;
+  var C = window.__COLLEO, T = window.__COLLEO_TEAM;
   var card = document.getElementById('keuzeCard'); if (!card) return;
+  if (!C && T) {
+    // beheerder: voorbeeldweergave van de e-learnings in het portaal
+    var e2 = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+    var t = '<div class="plan-head"><span class="eyebrow">Voorbeeldweergave beheer</span><h2>Je e-learnings</h2></div>' +
+      '<div class="kz-msg">Je bent ingelogd als beheerder. Een cursist ziet hier enkel de e-learnings waartoe hij toegang heeft (gekocht of gekozen in het jaartraject). Als beheerder kan je ze alle drie openen.</div><div class="kz-grid">';
+    (T.toegang || []).forEach(function (x) { t += '<div class="kz"><b>E-learning: ' + e2(x.naam) + '</b><a class="btn btn-accent" href="' + e2(x.pad) + '">Open de e-learning</a></div>'; });
+    card.innerHTML = t + '</div>'; card.hidden = false;
+    return;
+  }
+  if (!C) return;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var SESS = {}; (window.Colleo ? Colleo.curriculum : []).forEach(function (c) { SESS[c.id] = c; });
   var VORM = { fysiek: 'Fysiek in Bodyworld, Putte', online: 'Live online (Teams)' };
