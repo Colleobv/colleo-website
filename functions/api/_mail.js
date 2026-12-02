@@ -87,25 +87,45 @@ export async function stuurMail(env, { to, subject, text, html }) {
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-// Mail met inloglink (na betaling of bij aanvraag via colleo.be/login).
+// Mail met inloglink (na betaling = welkomstmail, of bij aanvraag via colleo.be/login).
 export function inlogMail({ voornaam, link, welkom, items, wachtwoord }) {
   wachtwoord = wachtwoord || welkom;
   const aanhef = voornaam ? `Dag ${voornaam},` : "Dag,";
-  const intro = welkom
-    ? "Bedankt voor je betaling. Je toegang tot Colleo staat klaar."
-    : wachtwoord ? "Je vroeg een link aan om je wachtwoord voor Colleo te kiezen." : "Je vroeg een inloglink aan voor Colleo.";
-  const actie = wachtwoord ? "Klik op deze link om je wachtwoord te kiezen" : "Klik op deze link om in te loggen";
   const knop = wachtwoord ? "Kies je wachtwoord" : "Inloggen bij Colleo";
-  const later = "Daarna log je in via colleo.be/login met je e-mailadres en wachtwoord.";
-  const lijst = items && items.length ? `\n\nJe hebt toegang tot:\n${items.map((x) => "- " + x).join("\n")}` : "";
   const geldig = welkom ? "Deze link is 7 dagen geldig en werkt één keer." : "Deze link is 30 minuten geldig en werkt één keer.";
-  const text = `${aanhef}\n\n${intro}${lijst}\n\n${actie}:\n${link}\n\n${geldig} ${later}\n\nVragen? Antwoord gewoon op deze mail.\n\nHet Colleo-team\ncolleo.be`;
-  const html = `<div style="font-family:Segoe UI,Arial,sans-serif;font-size:15px;line-height:1.55;color:#1b2436;max-width:520px">
-<p>${esc(aanhef)}</p><p>${esc(intro)}</p>
-${items && items.length ? `<p>Je hebt toegang tot:</p><ul>${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
-<p style="margin:26px 0"><a href="${esc(link)}" style="background:#1e2d4a;color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:600">${esc(knop)}</a></p>
-<p style="color:#5b6577;font-size:13px">${esc(geldig)} Daarna log je in via <a href="https://colleo.be/login" style="color:#0f5e50">colleo.be/login</a> met je e-mailadres en wachtwoord.</p>
-<p>Vragen? Antwoord gewoon op deze mail.</p>
-<p style="color:#0f5e50;font-weight:600">Het Colleo-team</p></div>`;
-  return { subject: welkom ? "Je toegang tot Colleo" : wachtwoord ? "Kies je wachtwoord voor Colleo" : "Je inloglink voor Colleo", text, html };
+  const later = "Daarna log je in via colleo.be/login met je e-mailadres en wachtwoord.";
+  const lijst = items && items.length ? items : [];
+
+  // tekstblokken: [soort, inhoud]  soort = p | lijst | knop | klein
+  const blokken = welkom ? [
+    ["p", "Van harte welkom bij Colleo! Je betaling is goed ontvangen en je inschrijving is helemaal in orde."],
+    ["p", "Bedankt voor je vertrouwen. Colleo is opgericht door kinesitherapeuten, voor kinesitherapeuten, en dat je voor ons kiest, betekent veel voor ons. We kijken ernaar uit om er samen met jou een boeiend en vruchtbaar opleidingsjaar van te maken."],
+    ...(lijst.length ? [["p", "Je bent ingeschreven voor:"], ["lijst", lijst]] : []),
+    ["p", "In je persoonlijke portaal vind je alles op één plek: je gekozen opleidingen en e-learnings, je voortgang en wat je dit jaar nog in orde moet brengen voor Pro-Q-Kine, met handige stappenplannen. Om te starten kies je eerst een wachtwoord:"],
+    ["knop", knop],
+    ["klein", `${geldig} ${later}`],
+    ["p", "Heb je een vraag, twijfel je over iets of loopt er iets niet zoals verwacht? Laat het ons gerust weten, hoe klein de vraag ook is. Antwoord gewoon op deze mail of schrijf naar info@colleo.be, we helpen je graag verder."],
+    ["p", "Tot binnenkort!"],
+  ] : [
+    ["p", wachtwoord ? "Je vroeg een link aan om je wachtwoord voor Colleo te kiezen. Klik op de knop hieronder:" : "Je vroeg een inloglink aan voor Colleo. Klik op de knop hieronder:"],
+    ["knop", knop],
+    ["klein", `${geldig} ${later}`],
+    ["p", "Heb je deze link niet zelf aangevraagd? Dan mag je deze mail gewoon negeren. Vragen? Antwoord op deze mail of schrijf naar info@colleo.be."],
+  ];
+
+  const text = [aanhef, ...blokken.map(([t, v]) =>
+    t === "lijst" ? v.map((x) => "- " + x).join("\n") : t === "knop" ? `${v}:\n${link}` : v
+  ), "Warme groeten,\nJan en Koen\nHet Colleo-team\ncolleo.be"].join("\n\n");
+
+  const html = `<div style="font-family:Segoe UI,Arial,sans-serif;font-size:15px;line-height:1.6;color:#1b2436;max-width:560px">
+<p>${esc(aanhef)}</p>
+${blokken.map(([t, v]) =>
+    t === "lijst" ? `<ul style="padding-left:20px;margin:0 0 14px">${v.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`
+    : t === "knop" ? `<p style="margin:24px 0"><a href="${esc(link)}" style="background:#1e2d4a;color:#fff;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:600;display:inline-block">${esc(v)}</a></p>`
+    : t === "klein" ? `<p style="color:#5b6577;font-size:13px">${esc(v)}</p>`
+    : `<p>${esc(v)}</p>`).join("\n")}
+<p>Warme groeten,<br><span style="color:#0f5e50;font-weight:600">Het Colleo-team</span><br><a href="https://colleo.be" style="color:#0f5e50">colleo.be</a></p></div>`;
+
+  const subject = welkom ? "Welkom bij Colleo!" : wachtwoord ? "Kies je wachtwoord voor Colleo" : "Je inloglink voor Colleo";
+  return { subject, text, html };
 }
