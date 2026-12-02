@@ -614,7 +614,6 @@ window.ELEARNINGS = [
         <div class="eld-chips">
           ${e.module ? '' : '<span class="eld-chip badge">Binnenkort</span>'}
           <span class="eld-chip">${icon('clock', 16)} ${esc(e.tijd)}</span>
-          <span class="eld-chip">${icon('medal', 16)} ${e.punten} Pro-Q-Kine punten</span>
           <span class="eld-chip price">${'\u20ac' + esc(e.prijs)} · geen btw</span>
         </div>
       </div>
@@ -639,14 +638,14 @@ window.ELEARNINGS = [
           <div class="eld-side">
             <h3>Praktisch</h3>
             <div class="row"><span class="k">Duur</span><span class="v">${esc(e.tijd)}</span></div>
-            <div class="row"><span class="k">Pro-Q-Kine punten</span><span class="v">${e.punten}</span></div>
+            <div class="row"><span class="k">Accreditatie</span><span class="v">Aangevraagd</span></div>
             <div class="row"><span class="k">Vorm</span><span class="v">Online · op je tempo</span></div>
             <div class="row"><span class="k">Afronding</span><span class="v">Eindtoets, slagen vanaf 70%</span></div>
             <div class="row" style="border:none"><span class="k">Prijs</span><span class="v big">${'\u20ac' + esc(e.prijs)}</span></div>
             ${e.module
-              ? `<button type="button" class="btn btn-accent btn-block" data-koop="elearning-${e.id === 'pijneducatie' ? 'pijn' : esc(e.id)}" data-naam="${esc(e.titel)}" data-prijs="${esc(e.prijs)}" style="margin-top:18px">Koop deze e-learning ${icon('arrow', 18)}</button>
+              ? `<button type="button" class="btn btn-accent btn-block" disabled style="margin-top:18px;opacity:.55;cursor:not-allowed">Binnenkort te koop</button>
                  <a class="btn btn-ghost btn-block" href="${esc(e.module)}" style="margin-top:10px">Al gekocht? Open de e-learning</a>
-                 <p class="note">Je volgt de module op je eigen tempo en sluit af met een eindtoets. Je hebt toegang tot het einde van het kalenderjaar. Via e-learning behaal je maximaal 24 navormingseenheden per jaar. Ingeschreven voor het jaartraject? Dan kies je je e-learnings bij je inschrijving.</p>`
+                 <p class="note">De accreditatie van onze e-learnings is aangevraagd bij Pro-Q-Kine, maar nog niet toegekend. Daarom zijn ze voorlopig niet los te koop. Je volgt de module op je eigen tempo; je hebt toegang tot het einde van het kalenderjaar. Ingeschreven voor het jaartraject? Dan kies je je e-learnings bij je inschrijving.</p>`
               : `<a class="btn btn-accent btn-block" href="contact.html" style="margin-top:18px">Hou me op de hoogte ${icon('arrow', 18)}</a>
                  <p class="note">Deze e-learning wordt binnenkort gelanceerd. Laat je gegevens na via contact en we verwittigen je zodra ze beschikbaar is.</p>`}
           </div>

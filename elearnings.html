@@ -502,13 +502,12 @@ p { margin: 0; text-wrap: pretty; }
 <header class="wrap page-hero">
   <span class="eyebrow">E-learnings</span>
   <h1>Losse online modules, op je eigen tempo.</h1>
-  <p class="lede">Naast het jaarprogramma bouwen we stap voor stap een aanbod aan e-learnings uit. Volg ze waar en wanneer je wil. Elke module is goed voor extra Pro-Q-Kine punten.</p>
+  <p class="lede">Naast het jaarprogramma bouwen we stap voor stap een aanbod aan e-learnings uit. Volg ze waar en wanneer je wil.</p>
   <div class="el-rule">
     <strong>Goed om te weten</strong>
     <ul>
-      <li>Via e-learning behaal je volgens het Pro-Q-Kine-reglement <strong>maximaal 24 navormingseenheden per jaar</strong>.</li>
-      <li>Elke e-learning sluit af met een <strong>eindtoets</strong>. Je krijgt de punten pas als je slaagt met minstens 70%.</li>
-      <li>De navorming voeg je zelf toe in je Pro-Q-Kine-portfolio.</li>
+      <li><strong>Accreditatie aangevraagd:</strong> de accreditatie van onze e-learnings is aangevraagd bij Pro-Q-Kine, maar nog niet toegekend. Daarom zijn ze voorlopig <strong>niet los te koop</strong>. Zodra de accreditatie rond is, laten we het weten.</li>
+      <li>Elke e-learning sluit af met een <strong>eindtoets</strong> (slagen vanaf 70%).</li>
     </ul>
   </div>
 </header>
@@ -643,7 +642,7 @@ window.ELEARNINGS = [
   document.getElementById('elGrid').innerHTML = (window.ELEARNINGS || []).map(function (e) {
     return '<a class="el-card" href="elearning.html?id=' + encodeURIComponent(e.id) + '">' +
       (e.img ? '<div class="el-img"><img src="' + esc(e.img) + '" alt="" loading="lazy" /></div>' : '') +
-      '<div class="el-top">' + (e.module ? '<span></span>' : '<span class="el-badge">Binnenkort</span>') + '<span class="el-pts">' + e.punten + ' punten</span></div>' +
+      '<div class="el-top"><span class="el-badge">Binnenkort te koop</span></div>' +
       '<h3>' + esc(e.titel) + '</h3><p>' + esc(e.desc) + '</p>' +
       '<div class="el-foot"><span class="el-meta">' + icon('clock', 16) + ' ' + esc(e.tijd) + '</span>' +
       '<span class="el-price">' + euro(e.prijs) + '<small>geen btw</small></span></div>' +
