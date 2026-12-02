@@ -157,7 +157,7 @@ export function herinneringMail({ voornaam, naam, datum, locatie }) {
   const blokken = [
     ["Waar?", `${locatie.naam}, ${locatie.adres}`],
     ["Bij aankomst", `Meld je aan aan het onthaal van ${locatie.naam} en vraag de weg naar de opleiding van Colleo.`],
-    ["Voorbereiding", "Lees vooraf de twee artikels die je van ons kreeg; je vindt ze ook in je portaal. Draag comfortabele kledij, want we oefenen ook praktisch per twee."],
+    ["Voorbereiding", "Lees vooraf de twee artikels die je van ons kreeg; je vindt ze ook in je portaal. Draag comfortabele kledij, want we oefenen ook praktisch."],
     ["Kan je toch niet komen?", "Laat het ons zo snel mogelijk weten via info@colleo.be, dan geven we je plaats aan een collega. Je kan die avond ook live online meevolgen."],
   ];
   const text = [aanhef, intro, "Timetable:\n" + tijden.map(([u, t]) => `${u}  ${t}`).join("\n"),
