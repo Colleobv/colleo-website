@@ -254,7 +254,8 @@
     var presets = [['today', 'Vandaag'], ['7', '7 dagen'], ['30', '30 dagen'], ['90', '90 dagen'], ['365', '12 maanden'], ['custom', 'Kies…']];
     var ignored = false; try { ignored = localStorage.getItem('colleo_stats_ignore') === '1'; } catch (e) {}
 
-    var h = '<header class="top"><div class="brand"><span class="dot"></span>Colleo<small>Statistieken</small></div>' +
+    var h = '<header class="top"><a class="iconbtn" href="/beheer" title="Terug naar de inschrijvingen" style="text-decoration:none">← Inschrijvingen</a>' +
+      '<div class="brand"><span class="dot"></span>Colleo<small>Statistieken</small></div>' +
       '<span class="live' + (d.live ? ' on' : '') + '" title="Bezoekers in de laatste 5 minuten"><i></i>' + d.live + ' nu actief</span>' +
       '<span class="spacer"></span>' +
       '<div class="ranges" role="group" aria-label="Periode">' + presets.map(function (p) { return '<button data-r="' + p[0] + '" aria-pressed="' + (range.preset === p[0]) + '">' + p[1] + '</button>'; }).join('') + '</div>' +
