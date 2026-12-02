@@ -20,11 +20,11 @@ const PUBLIC = [
   /^\/statistieken(\.html)?\/?$/,
   // cursistenlogin: ook bereikbaar zolang de rest van de site achter het wachtwoordscherm staat
   /^\/login(\.html)?\/?$/,
-  /^\/api\/(login|login-link|auth|logout|data)$/,
+  /^\/api\/(login|login-link|auth|logout|data|wachtwoord)$/,
   /^\/sync\.js$/,
 ];
 // Cursistenportaal: enkel voor ingelogde cursisten (of het team met het sitewachtwoord).
-const CURSIST = /^\/(portaal|profiel|les)(\.html)?\/?$/;
+const CURSIST = /^\/(portaal|profiel|les|wachtwoord)(\.html)?\/?$/;
 // E-learningmodules: enkel met toegang (gekocht of gekozen in het jaartraject).
 const MODULES = Object.fromEntries(Object.entries(ELEARNINGS).map(([k, e]) => [k, new RegExp("^" + e.pad + "(\\.html)?\\/?$")]));
 const moduleVan = (path) => Object.keys(MODULES).find((k) => MODULES[k].test(path));

@@ -15,10 +15,11 @@ export async function onRequestPost({ request, env }) {
   if (!d) return json({ error: "no_db" }, 503);
   const bekend = await d.prepare(`SELECT voornaam FROM inschrijving WHERE email = ? AND status = 'betaald' ORDER BY ts DESC LIMIT 1`).bind(email).first();
   if (bekend) {
-    const link = await maakInloglink(d, request, email, 30);
-    await stuurMail(env, { to: email, ...inlogMail({ voornaam: bekend.voornaam, link, welkom: false }) });
+    const ww = b.doel === "wachtwoord";
+    const link = await maakInloglink(d, request, email, 30, ww);
+    await stuurMail(env, { to: email, ...inlogMail({ voornaam: bekend.voornaam, link, welkom: false, wachtwoord: ww }) });
   } else {
     await new Promise((r) => setTimeout(r, 400));
   }
-  return json({ ok: true, message: "Als dit e-mailadres bij ons gekend is, krijg je binnen enkele minuten een inloglink. Kijk ook even in je spam." });
+  return json({ ok: true, message: b.doel === "wachtwoord" ? "Als dit e-mailadres bij ons gekend is, krijg je binnen enkele minuten een link om je wachtwoord te kiezen. Kijk ook even in je spam." : "Als dit e-mailadres bij ons gekend is, krijg je binnen enkele minuten een inloglink. Kijk ook even in je spam." });
 }

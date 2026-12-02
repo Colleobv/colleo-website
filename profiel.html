@@ -1116,11 +1116,17 @@ if (Colleo.requireAuth()) {
   });
   $('wachtwoord').addEventListener('submit', function (e) {
     e.preventDefault();
-    const errs = [bad('pwOld', !$('pwOld').value), bad('pwNew', !strong($('pwNew').value)), bad('pwNew2', $('pwNew').value !== $('pwNew2').value)];
+    const geenWw = window.__COLLEO && !window.__COLLEO.wachtwoord;
+    const errs = [bad('pwOld', !geenWw && !$('pwOld').value), bad('pwNew', !strong($('pwNew').value)), bad('pwNew2', $('pwNew').value !== $('pwNew2').value)];
     if (errs.some(Boolean)) return;
-    // Prototype: wachtwoorden worden (bewust) niet in de browser bewaard. Koppel dit aan de echte login (backend).
-    this.reset(); this.querySelector('.pw-meter i').style.width = '0';
-    UI.toast('Je wachtwoord is gewijzigd', 'lock');
+    const form = this;
+    fetch('/api/wachtwoord', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ huidig: $('pwOld').value, wachtwoord: $('pwNew').value }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { r: r, j: j }; }); })
+      .then(function (x) {
+        if (!x.r.ok) { if (x.j.error === 'huidig') { bad('pwOld', true); return; } UI.toast(x.j.message || 'Wijzigen lukte niet', 'lock'); return; }
+        form.reset(); form.querySelector('.pw-meter i').style.width = '0';
+        UI.toast('Je wachtwoord is gewijzigd', 'lock');
+      }).catch(function () { UI.toast('Wijzigen lukte niet', 'lock'); });
   });
 
   // voorkeuren
@@ -1146,7 +1152,7 @@ if (Colleo.requireAuth()) {
   chip.insertAdjacentHTML('beforeend', '<span class="caret" aria-hidden="true"></span><div class="umenu" role="menu">' +
     '<div class="uh"><b></b><span></span></div>' +
     '<a href="profiel.html#gegevens" role="menuitem">Mijn gegevens</a>' +
-    '<a href="profiel.html#wachtwoord" role="menuitem">Wachtwoord wijzigen</a>' +
+    '<a href="/wachtwoord" role="menuitem">Wachtwoord wijzigen</a>' +
     '<a href="profiel.html#voorkeuren" role="menuitem">Voorkeuren</a>' +
     '<a href="portaal.html" role="menuitem">Mijn traject</a>' +
     '<div class="sep"></div><button type="button" data-logout role="menuitem">Uitloggen</button></div>');

@@ -28,7 +28,7 @@ export async function onRequestPost({ request, env }) {
   if (b.actie === "inloglink") {
     const row = await d.prepare(`SELECT email, status FROM inschrijving WHERE id = ?`).bind(id).first();
     if (!row) return json({ error: "onbekend" }, 404);
-    return json({ ok: true, link: await maakInloglink(d, request, row.email, 7 * 24 * 60) });
+    return json({ ok: true, link: await maakInloglink(d, request, row.email, 7 * 24 * 60, true) });
   }
   const voor = await d.prepare(`SELECT status FROM inschrijving WHERE id = ?`).bind(id).first();
   const sets = [], args = [];
@@ -46,7 +46,7 @@ export async function onRequestPost({ request, env }) {
   if (b.status === "betaald" && voor?.status !== "betaald") {
     const items = await geefToegang(d, row);
     if (mailKlaar(env)) {
-      const link = await maakInloglink(d, request, row.email, 7 * 24 * 60);
+      const link = await maakInloglink(d, request, row.email, 7 * 24 * 60, true);
       const namen = [OPLEIDINGEN[row.opleiding]?.naam, ...items.map((x) => "E-learning: " + ELEARNINGS[x].naam)].filter((v, i, a) => v && a.indexOf(v) === i);
       mail = await stuurMail(env, { to: row.email, ...inlogMail({ voornaam: row.voornaam, link, welkom: true, items: namen }) });
     }

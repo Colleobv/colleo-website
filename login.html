@@ -690,12 +690,13 @@ p { margin: 0; text-wrap: pretty; }
   <main class="login-main">
     <div class="login-card">
       <h2>Inloggen</h2>
-      <p class="sub" id="lsub">Vul het e-mailadres in waarmee je je inschreef. Je krijgt een inloglink in je mailbox, een wachtwoord heb je niet nodig.</p>
+      <p class="sub" id="lsub">Log in met het e-mailadres waarmee je je inschreef en je wachtwoord.</p>
       <form id="loginForm">
         <div class="field"><label for="lmail">E-mailadres</label><input id="lmail" type="email" required placeholder="jij@praktijk.be" autocomplete="email" /></div>
-        <div class="field" id="lpassF" hidden><label for="lpass">Beheerwachtwoord</label><input id="lpass" type="password" placeholder="••••••••" autocomplete="current-password" /></div>
+        <div class="field" id="lpassF"><label for="lpass">Wachtwoord</label><input id="lpass" type="password" required placeholder="••••••••" autocomplete="current-password" /></div>
         <p class="login-err" id="lerr" role="alert" hidden></p>
-        <button class="btn btn-primary btn-block" type="submit" id="lbtn" style="margin-top:20px"><span id="lbtnT">Stuur mijn inloglink</span> <span class="arr" id="arr"></span></button>
+        <button class="btn btn-primary btn-block" type="submit" id="lbtn" style="margin-top:20px"><span id="lbtnT">Inloggen</span> <span class="arr" id="arr"></span></button>
+        <p style="margin-top:14px;font-size:.92rem;text-align:center"><a href="#" id="vergeten" style="color:var(--accent-ink);font-weight:600">Wachtwoord vergeten of nog geen wachtwoord?</a></p>
         <p class="login-ok" id="lok" role="status" hidden style="margin-top:16px;padding:12px 14px;border-radius:12px;background:#e8f8f3;color:#0f5e50;font-size:.95rem"></p>
       </form>
       <div class="login-or">of</div>
@@ -933,36 +934,32 @@ window.Colleo = (function () {
   var fout = new URLSearchParams(location.search).get('fout');
   var next = new URLSearchParams(location.search).get('next') || '';
   if (fout === 'link') { var e0 = document.getElementById('lerr'); e0.textContent = 'Deze inloglink is verlopen of al gebruikt. Vraag hieronder een nieuwe aan.'; e0.hidden = false; }
-  var adminMode = false;
   function post(url, body) {
     return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { r: r, j: j }; }); });
   }
+  var errEl = document.getElementById('lerr'), okEl = document.getElementById('lok'), btn = document.getElementById('lbtn');
   document.getElementById('loginForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var email = document.getElementById('lmail').value.trim();
-    var errEl = document.getElementById('lerr'), okEl = document.getElementById('lok'), btn = document.getElementById('lbtn');
     errEl.hidden = true; okEl.hidden = true; btn.disabled = true;
-    var done = function () { btn.disabled = false; };
-    if (adminMode) {
-      post('/api/login', { email: email, password: document.getElementById('lpass').value }).then(function (x) {
-        if (!x.r.ok) throw new Error(x.j.message || 'Inloggen lukte niet. Probeer het opnieuw.');
-        location.href = x.j.redirect || '/beheer';
-      }).catch(function (err) { errEl.textContent = err.message; errEl.hidden = false; done(); });
-      return;
-    }
-    post('/api/login-link', { email: email }).then(function (x) {
-      if (x.j.admin) {
-        adminMode = true;
-        document.getElementById('lpassF').hidden = false;
-        document.getElementById('lpass').required = true;
-        document.getElementById('lpass').focus();
-        document.getElementById('lbtnT').textContent = 'Inloggen';
-        done(); return;
-      }
+    post('/api/login', { email: email, password: document.getElementById('lpass').value }).then(function (x) {
+      if (!x.r.ok) throw new Error(x.j.message || 'Inloggen lukte niet. Probeer het opnieuw.');
+      var dest = x.j.redirect || '/portaal';
+      if (x.j.role === 'cursist' && /^\/(?!\/)/.test(next)) dest = next;
+      location.href = dest;
+    }).catch(function (err) { errEl.textContent = err.message; errEl.hidden = false; btn.disabled = false; });
+  });
+  document.getElementById('vergeten').addEventListener('click', function (e) {
+    e.preventDefault();
+    var email = document.getElementById('lmail').value.trim();
+    errEl.hidden = true; okEl.hidden = true;
+    if (!email) { errEl.textContent = 'Vul eerst je e-mailadres in. Dan sturen we je een link om een (nieuw) wachtwoord te kiezen.'; errEl.hidden = false; document.getElementById('lmail').focus(); return; }
+    post('/api/login-link', { email: email, doel: 'wachtwoord' }).then(function (x) {
+      if (x.j.admin) throw new Error('Het beheerwachtwoord wijzig je in Cloudflare (ADMIN_PASSWORD).');
       if (!x.r.ok) throw new Error(x.j.message || 'Dat lukte niet. Probeer het opnieuw of mail info@colleo.be.');
-      okEl.textContent = x.j.message; okEl.hidden = false; done();
-    }).catch(function (err) { errEl.textContent = err.message; errEl.hidden = false; done(); });
+      okEl.textContent = x.j.message; okEl.hidden = false;
+    }).catch(function (err) { errEl.textContent = err.message; errEl.hidden = false; });
   });
 </script>
 <script id="colleo-nav-js">

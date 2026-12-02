@@ -1252,7 +1252,7 @@ if (Colleo.requireAuth()) {
   chip.insertAdjacentHTML('beforeend', '<span class="caret" aria-hidden="true"></span><div class="umenu" role="menu">' +
     '<div class="uh"><b></b><span></span></div>' +
     '<a href="profiel.html#gegevens" role="menuitem">Mijn gegevens</a>' +
-    '<a href="profiel.html#wachtwoord" role="menuitem">Wachtwoord wijzigen</a>' +
+    '<a href="/wachtwoord" role="menuitem">Wachtwoord wijzigen</a>' +
     '<a href="profiel.html#voorkeuren" role="menuitem">Voorkeuren</a>' +
     '<a href="portaal.html" role="menuitem">Mijn traject</a>' +
     '<div class="sep"></div><button type="button" data-logout role="menuitem">Uitloggen</button></div>');
@@ -1298,6 +1298,8 @@ if (Colleo.requireAuth()) {
   var datum = function (ms) { return new Date(ms).toLocaleDateString('nl-BE', { day: 'numeric', month: 'long', year: 'numeric' }); };
   var h = '<div class="plan-head"><span class="eyebrow">' + (C.jaartraject ? 'Jouw keuze' : 'Jouw aankopen') + '</span><h2>' + (C.jaartraject ? 'Zo behaal je je punten' : 'Je e-learnings') + '</h2></div>';
   var geen = new URLSearchParams(location.search).get('geen');
+  if (new URLSearchParams(location.search).get('ww') === 'ok') h += '<div class="kz-msg" style="background:#e8f8f3;color:#0f5e50">Je wachtwoord is opgeslagen. Voortaan log je in met je e-mailadres en wachtwoord.</div>';
+  else if (!C.wachtwoord) h += '<div class="kz-msg">Je hebt nog geen wachtwoord. <a href="/wachtwoord" style="color:inherit;font-weight:600;text-decoration:underline">Kies er nu een</a>, dan log je voortaan snel in.</div>';
   if (geen) h += '<div class="kz-msg">Je hebt (nog) geen toegang tot die e-learning. Is je betaling nog onderweg, of wil je ze toevoegen? Mail ons op info@colleo.be.</div>';
   h += '<div class="kz-grid">';
   (C.toegang || []).forEach(function (t) {
@@ -1311,6 +1313,7 @@ if (Colleo.requireAuth()) {
   h += '</div>';
   if (C.jaartraject) h += '<p class="kz-sum">Met je keuze kom je aan ' + ((C.keuze && C.keuze.punten) || 40) + ' punten. Je mag ook de andere live opleidingen meevolgen. Wil je iets wijzigen? Mail info@colleo.be.</p>';
   var open = (C.aankopen || []).filter(function (a) { return a.status !== 'betaald'; });
+  h += '<p class="kz-sum"><a href="/wachtwoord" style="color:var(--accent-ink);font-weight:600">' + (C.wachtwoord ? 'Wachtwoord wijzigen' : 'Wachtwoord kiezen') + '</a></p>';
   if (open.length) h += '<p class="kz-sum">Nog niet betaald: ' + open.map(function (a) { return esc(a.naam); }).join(', ') + '. Zodra je betaling binnen is, krijg je toegang.</p>';
   card.innerHTML = h; card.hidden = false;
   if (!C.jaartraject) document.body.classList.add('los');

@@ -88,20 +88,24 @@ export async function stuurMail(env, { to, subject, text, html }) {
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // Mail met inloglink (na betaling of bij aanvraag via colleo.be/login).
-export function inlogMail({ voornaam, link, welkom, items }) {
+export function inlogMail({ voornaam, link, welkom, items, wachtwoord }) {
+  wachtwoord = wachtwoord || welkom;
   const aanhef = voornaam ? `Dag ${voornaam},` : "Dag,";
   const intro = welkom
     ? "Bedankt voor je betaling. Je toegang tot Colleo staat klaar."
-    : "Je vroeg een inloglink aan voor Colleo.";
+    : wachtwoord ? "Je vroeg een link aan om je wachtwoord voor Colleo te kiezen." : "Je vroeg een inloglink aan voor Colleo.";
+  const actie = wachtwoord ? "Klik op deze link om je wachtwoord te kiezen" : "Klik op deze link om in te loggen";
+  const knop = wachtwoord ? "Kies je wachtwoord" : "Inloggen bij Colleo";
+  const later = "Daarna log je in via colleo.be/login met je e-mailadres en wachtwoord.";
   const lijst = items && items.length ? `\n\nJe hebt toegang tot:\n${items.map((x) => "- " + x).join("\n")}` : "";
   const geldig = welkom ? "Deze link is 7 dagen geldig en werkt één keer." : "Deze link is 30 minuten geldig en werkt één keer.";
-  const text = `${aanhef}\n\n${intro}${lijst}\n\nKlik op deze link om in te loggen:\n${link}\n\n${geldig} Later inloggen doe je via colleo.be/login met je e-mailadres.\n\nVragen? Antwoord gewoon op deze mail.\n\nHet Colleo-team\ncolleo.be`;
+  const text = `${aanhef}\n\n${intro}${lijst}\n\n${actie}:\n${link}\n\n${geldig} ${later}\n\nVragen? Antwoord gewoon op deze mail.\n\nHet Colleo-team\ncolleo.be`;
   const html = `<div style="font-family:Segoe UI,Arial,sans-serif;font-size:15px;line-height:1.55;color:#1b2436;max-width:520px">
 <p>${esc(aanhef)}</p><p>${esc(intro)}</p>
 ${items && items.length ? `<p>Je hebt toegang tot:</p><ul>${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
-<p style="margin:26px 0"><a href="${esc(link)}" style="background:#1e2d4a;color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:600">Inloggen bij Colleo</a></p>
-<p style="color:#5b6577;font-size:13px">${esc(geldig)} Later inloggen doe je via <a href="https://colleo.be/login" style="color:#0f5e50">colleo.be/login</a> met je e-mailadres.</p>
+<p style="margin:26px 0"><a href="${esc(link)}" style="background:#1e2d4a;color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:600">${esc(knop)}</a></p>
+<p style="color:#5b6577;font-size:13px">${esc(geldig)} Daarna log je in via <a href="https://colleo.be/login" style="color:#0f5e50">colleo.be/login</a> met je e-mailadres en wachtwoord.</p>
 <p>Vragen? Antwoord gewoon op deze mail.</p>
 <p style="color:#0f5e50;font-weight:600">Het Colleo-team</p></div>`;
-  return { subject: welkom ? "Je toegang tot Colleo" : "Je inloglink voor Colleo", text, html };
+  return { subject: welkom ? "Je toegang tot Colleo" : wachtwoord ? "Kies je wachtwoord voor Colleo" : "Je inloglink voor Colleo", text, html };
 }

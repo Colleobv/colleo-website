@@ -43,6 +43,13 @@ const SCHEMA = [
     ts INTEGER NOT NULL,
     PRIMARY KEY (email, sleutel)
   )`,
+  `CREATE TABLE IF NOT EXISTS wachtwoord (
+    email TEXT PRIMARY KEY,
+    hash TEXT NOT NULL,
+    salt TEXT NOT NULL,
+    iter INTEGER NOT NULL,
+    ts INTEGER NOT NULL
+  )`,
   `CREATE TABLE IF NOT EXISTS login_token (
     hash TEXT PRIMARY KEY,
     email TEXT NOT NULL,
@@ -246,11 +253,11 @@ async function sha256hex(str) {
   return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 // Maakt een eenmalige inloglink (geldig 7 dagen voor welkomstmails, anders 30 minuten).
-export async function maakInloglink(d, request, email, geldigMinuten = 30) {
+export async function maakInloglink(d, request, email, geldigMinuten = 30, wachtwoordKiezen = false) {
   const t = [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, "0")).join("");
   await d.prepare(`INSERT INTO login_token (hash, email, exp) VALUES (?1, ?2, ?3)`).bind(await sha256hex(t), email, Date.now() + geldigMinuten * 60000).run();
   await d.prepare(`DELETE FROM login_token WHERE exp < ?`).bind(Date.now() - 86400000).run();
-  return `${new URL(request.url).origin}/api/auth?t=${t}`;
+  return `${new URL(request.url).origin}/api/auth?t=${t}${wachtwoordKiezen ? "&n=w" : ""}`;
 }
 export async function gebruikInloglink(d, t) {
   if (!/^[0-9a-f]{48}$/.test(t || "")) return null;
@@ -281,5 +288,29 @@ export async function cursistInfo(d, email) {
     toegang: (toe || []).map((t) => ({ item: t.item, tot: t.tot, ...ELEARNINGS[t.item] })),
     aankopen: (ins || []).map((r) => ({ opleiding: r.opleiding, naam: OPLEIDINGEN[r.opleiding]?.naam || r.opleiding, status: r.status })),
     data: Object.fromEntries((dat || []).map((r) => [r.sleutel, r.waarde])),
+    wachtwoord: await heeftWachtwoord(d, email),
   };
+}
+
+// ---- wachtwoorden van cursisten (PBKDF2-SHA256, met zout; nooit leesbaar opgeslagen) ----
+const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+async function pbkdf2(pw, saltHex, iter) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
+  const salt = new Uint8Array(saltHex.match(/../g).map((h) => parseInt(h, 16)));
+  return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: iter }, key, 256));
+}
+export const WACHTWOORD_MIN = 8;
+export async function zetWachtwoord(d, email, pw) {
+  const salt = hex(crypto.getRandomValues(new Uint8Array(16))), iter = 100000;
+  await d.prepare(`INSERT INTO wachtwoord (email, hash, salt, iter, ts) VALUES (?1, ?2, ?3, ?4, ?5)
+    ON CONFLICT(email) DO UPDATE SET hash = excluded.hash, salt = excluded.salt, iter = excluded.iter, ts = excluded.ts`)
+    .bind(email, await pbkdf2(pw, salt, iter), salt, iter, Date.now()).run();
+}
+export async function checkWachtwoord(d, email, pw) {
+  const r = await d.prepare(`SELECT hash, salt, iter FROM wachtwoord WHERE email = ?`).bind(email).first();
+  if (!r) return null; // nog geen wachtwoord
+  return same(await pbkdf2(pw, r.salt, r.iter), r.hash);
+}
+export async function heeftWachtwoord(d, email) {
+  return !!(await d.prepare(`SELECT 1 FROM wachtwoord WHERE email = ?`).bind(email).first());
 }

@@ -6,5 +6,5 @@ export async function onRequestGet({ request, env }) {
   const d = await appDb(env);
   const email = d ? await gebruikInloglink(d, url.searchParams.get("t")) : null;
   if (!email || !env.ADMIN_PASSWORD) return new Response(null, { status: 303, headers: { Location: "/login?fout=link" } });
-  return new Response(null, { status: 303, headers: { Location: "/portaal", "Set-Cookie": await userCookie(env, email), "Cache-Control": "no-store" } });
+  return new Response(null, { status: 303, headers: { Location: url.searchParams.get("n") === "w" ? "/wachtwoord" : "/portaal", "Set-Cookie": await userCookie(env, email), "Cache-Control": "no-store" } });
 }
