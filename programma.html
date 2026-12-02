@@ -518,6 +518,7 @@ p { margin: 0; text-wrap: pretty; }
     <a class="brand" href="index.html"><span class="dot">C</span>Colleo</a>
     <div class="nav-links">
       <a href="programma.html" style="color:var(--navy)">Programma</a>
+      <a href="opleidingen.html">Losse opleidingen</a>
       <a href="elearnings.html">E-learnings</a>
       <a href="over-ons.html">Over ons</a>
       <a href="index.html#aanpak">Aanpak</a>
@@ -659,6 +660,7 @@ p { margin: 0; text-wrap: pretty; }
     <a class="brand" href="index.html"><span class="dot">C</span>Colleo</a>
     <div class="footer-links">
       <a href="programma.html">Programma</a>
+      <a href="opleidingen.html">Losse opleidingen</a>
       <a href="elearnings.html">E-learnings</a>
       <a href="over-ons.html">Over ons</a>
       <a href="lesgever.html">Word lesgever</a>
@@ -700,13 +702,13 @@ window.Colleo = (function () {
         { q: "Waarvoor staat een 'refresher' in dit kader?", a: ["Een volledig nieuwe opleiding", "Het opfrissen en verdiepen van bestaande kennis", "Enkel theorie zonder praktijk"], correct: 1 },
         { q: "Hoeveel punten levert deze sessie op?", a: ["4", "8", "12"], correct: 1 },
       ] },
-    { id: 2, topic: "BPPV & duizeligheid", ne: 8, date: "di 11 mei 2027", dur: "19u – 22u", format: "Fysiek of live online",
-      desc: "Duizeligheid uitvragen, BPPV herkennen en behandelen met de juiste repositiemanoeuvres.",
-      lessons: ["Duizeligheid uitvragen en rode vlaggen", "Diagnostische testen per kanaal", "Repositiemanoeuvres in de praktijk"],
+    { id: 2, topic: "BPPV, duizeligheid & Ucx-hoofdpijn", ne: 8, date: "di 11 mei 2027", dur: "19u – 22u", format: "Fysiek of live online",
+      desc: "Duizeligheid en BPPV herkennen en behandelen, en cervicogene hoofdpijn vanuit de hoge nek onderzoeken en aanpakken.",
+      lessons: ["Duizeligheid uitvragen, rode vlaggen en BPPV-testen", "Repositiemanoeuvres in de praktijk", "Hoge cervicale wervelzuil & cervicogene hoofdpijn"],
       materials: [], quiz: [] },
-    { id: 3, topic: "Hoge cervicale wervelzuil & hoofdpijn", ne: 8, date: "di 8 jun 2027", dur: "19u – 22u", format: "Fysiek of live online",
-      desc: "Onderzoek en behandeling van de hoge nek bij cervicogene hoofdpijn, met aandacht voor veiligheid.",
-      lessons: ["Hoofdpijntypes onderscheiden", "Onderzoek van de hoge cervicale wervelzuil", "Behandeling: manueel en actief"],
+    { id: 3, topic: "Oefentherapie onderste lidmaat", ne: 8, date: "di 8 jun 2027", dur: "19u – 22u", format: "Fysiek of live online",
+      desc: "Evidence-based oefentherapie voor heup, knie en enkel: van klinisch redeneren en belastbaarheid tot een concreet opbouwschema.",
+      lessons: ["Belastbaarheid en klinisch redeneren", "Oefenprogressies voor heup, knie en enkel", "Van revalidatie naar terugkeer naar sport"],
       materials: [], quiz: [] },
     { id: 4, topic: "Manuele Therapie Refresher: Lx en extremiteiten", ne: 8, date: "di 21 sep 2027", dur: "19u – 22u", format: "Fysiek of live online",
       desc: "Onderzoek en manipulatie van de lage rug, het bekken en de extremiteiten.",
@@ -897,23 +899,22 @@ window.Colleo = (function () {
     },
     2: {
       leer: [
-        'Duizeligheid gestructureerd uitvragen: draaiduizeligheid, licht gevoel in het hoofd of onevenwicht',
-        'Rode vlaggen en wanneer je doorverwijst',
+        'Duizeligheid gestructureerd uitvragen en rode vlaggen herkennen',
         'BPPV per kanaal herkennen met de Dix-Hallpike- en de supine roll test',
         'Repositiemanoeuvres: Epley, Semont en de barbecue roll',
-        'Nazorg, adviezen en wat je doet bij recidief'
+        'Cervicogene hoofdpijn onderscheiden van spanningshoofdpijn en migraine',
+        'Onderzoek en behandeling van de hoge cervicale wervelzuil, waaronder de flexie-rotatietest'
       ],
-      aanpak: 'Korte theorie, daarna oefen je de testen en manoeuvres zelf per twee. We sluiten af met casussen uit de eerste lijn.'
+      aanpak: 'Korte theorie, daarna oefen je de testen, manoeuvres en technieken zelf per twee, met feedback van de lesgever. We sluiten af met casussen uit de eerste lijn.'
     },
     3: {
       leer: [
-        'Cervicogene hoofdpijn onderscheiden van spanningshoofdpijn en migraine',
-        'Veiligheid: rode vlaggen en screening van de hoge nek',
-        'Functionele anatomie van de hoge cervicale wervelzuil (C0 tot C3)',
-        'Onderzoek, waaronder de flexie-rotatietest',
-        'Behandeling: manuele technieken gecombineerd met oefentherapie'
+        'Klinisch redeneren en belastbaarheid bij klachten van heup, knie en enkel',
+        'Oefeningen kiezen en doseren: kracht, stabiliteit en functie',
+        'Progressies opbouwen en bijsturen op basis van de respons van je patiënt',
+        'De stap van revalidatie naar terugkeer naar sport en werk'
       ],
-      aanpak: 'Theorie, demonstratie en zelf oefenen per twee, met feedback van de lesgever. Je redeneert mee in herkenbare casussen.'
+      aanpak: 'Korte theorie en veel praktijk: je oefent de oefenprogressies zelf en past ze toe op herkenbare casussen.'
     },
     4: {
       lesgever: 'Jan Uten',

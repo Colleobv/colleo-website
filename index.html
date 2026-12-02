@@ -1229,6 +1229,8 @@ function Nav({
   }, React.createElement("a", {
     href: "programma.html"
   }, "Programma"), React.createElement("a", {
+    href: "opleidingen.html"
+  }, "Losse opleidingen"), React.createElement("a", {
     href: "elearnings.html"
   }, "E-learnings"), React.createElement("a", {
     href: "over-ons.html"
@@ -1325,9 +1327,9 @@ function Hero({
     size: 22
   })), React.createElement("div", null, React.createElement("div", {
     className: "t"
-  }, "5 avondsessies"), React.createElement("div", {
+  }, "Live of e-learning"), React.createElement("div", {
     className: "s"
-  }, "Fysiek of live online"))))));
+  }, "Jij kiest hoe je je punten haalt"))))));
 }
 function Stats({
   prices
@@ -1366,8 +1368,8 @@ function Stats({
 function Why() {
   const cards = [{
     ic: "clock",
-    h: "Avondsessies",
-    p: "Vijf avonden per jaar, fysiek of live online te volgen \u2014 bijscholing die in je agenda past, zonder werkdagen te verliezen."
+    h: "Jij kiest",
+    p: "Combineer live avonden (fysiek of als webinar) met e-learnings op je eigen tempo \u2014 bijscholing die in je agenda past, zonder werkdagen te verliezen."
   }, {
     ic: "users",
     h: "Peer-to-peer",
@@ -1420,7 +1422,7 @@ function Programma({
     className: "sec-head reveal"
   }, React.createElement("span", {
     className: "eyebrow"
-  }, "Het programma"), React.createElement("h2", null, "Vijf avonden naar je volledige accreditatie."), React.createElement("p", null, "Elke sessie is goed voor 8 Pro-Q-Kine punten. Samen met 2 peer reviews behaal je de vereiste 40 punten in één jaar.")), React.createElement("div", {
+  }, "Het programma"), React.createElement("h2", null, "Vijf live opleidingen, plus e-learnings."), React.createElement("p", null, "Elke live opleiding is goed voor 8 Pro-Q-Kine punten. Bij je inschrijving kies je welke opleidingen en e-learnings je volgt om aan 40 punten te komen; de 2 peer reviews zitten erbij.")), React.createElement("div", {
     className: "prog-list"
   }, sessions.map((s, i) => React.createElement("a", {
     className: "prog-row reveal",
@@ -1590,10 +1592,10 @@ function Aanpak({
 }) {
   const steps = [{
     h: "Schrijf je in",
-    p: "Eén inschrijving voor het volledige jaartraject. Direct je plek verzekerd."
+    p: "Eén inschrijving voor het jaartraject, en je kiest meteen je opleidingen en e-learnings."
   }, {
-    h: "Volg 5 avondsessies",
-    p: "Praktijkgerichte avonden, fysiek of live online, samen goed voor 40 navormingseenheden."
+    h: "Behaal je 40 punten",
+    p: "Live avonden (fysiek of webinar) en e-learnings naar keuze, samen goed voor 40 navormingseenheden."
   }, {
     h: "Doe 2 peer reviews",
     p: "Begeleide uitwisseling met collega's — een verplicht onderdeel, voor jou geregeld."
@@ -1702,7 +1704,7 @@ function FinalCTA({
     className: "wrap"
   }, React.createElement("div", {
     className: "cta-band reveal"
-  }, React.createElement("h2", null, "Klaar om je kwaliteitspremie te behalen?"), React.createElement("p", null, "Schrijf je in voor het volledige jaartraject. Vijf avonden, twee peer reviews en volledige begeleiding — voor één inschrijving van ", euro2(prices.inschrijving), "."), React.createElement("div", {
+  }, React.createElement("h2", null, "Klaar om je kwaliteitspremie te behalen?"), React.createElement("p", null, "Schrijf je in voor het jaartraject. Kies je live opleidingen en e-learnings, met twee peer reviews en volledige begeleiding — voor één inschrijving van ", euro2(prices.inschrijving), ". Liever één avond? Bekijk de ", React.createElement("a", { href: "opleidingen.html", style: { color: "inherit", textDecoration: "underline" } }, "losse opleidingen"), "."), React.createElement("div", {
     className: "hero-cta"
   }, React.createElement("button", {
     className: "btn btn-accent",
@@ -1771,7 +1773,7 @@ function InschrijfModal({
   const [kSe, setKSe] = useState2({});
   if (!open) return null;
   const KZ_EL = [{ id: "finance", naam: "Organisatie van de praktijk", ne: 10 }, { id: "voeding", naam: "Voeding in sport, revalidatie en herstel", ne: 10 }, { id: "pijn", naam: "Complexe pijn: begrijpen en in beweging brengen", ne: 6 }];
-  const KZ_SE = [{ nr: "1", naam: "Manuele Therapie Refresher: Cx en Tx", datum: "di 9 maart" }, { nr: "2", naam: "BPPV & duizeligheid", datum: "di 11 mei" }, { nr: "3", naam: "Ucx & hoofdpijn", datum: "di 8 juni" }, { nr: "4", naam: "Manuele Therapie Refresher: Lx en extremiteiten", datum: "di 21 september" }, { nr: "5", naam: "Organisatie van de praktijk", datum: "di 9 november" }];
+  const KZ_SE = [{ nr: "1", naam: "Manuele Therapie Refresher: Cx en Tx", datum: "di 9 maart" }, { nr: "2", naam: "BPPV, duizeligheid & Ucx-hoofdpijn", datum: "di 11 mei" }, { nr: "3", naam: "Oefentherapie onderste lidmaat", datum: "di 8 juni" }, { nr: "4", naam: "Manuele Therapie Refresher: Lx en extremiteiten", datum: "di 21 september" }, { nr: "5", naam: "Organisatie van de praktijk", datum: "di 9 november" }];
   const neEl = KZ_EL.filter(x => kEl.includes(x.id)).reduce((a, x) => a + x.ne, 0);
   const neElTelt = Math.min(neEl, 24);
   const neSe = Object.keys(kSe).length * 8;
@@ -2043,12 +2045,12 @@ const TOPICS = [{
   desc: "Veilig en precies manipuleren van de cervicale en thoracale wervelzuil, van screening tot techniek.",
   ne: 8
 }, {
-  topic: "BPPV & duizeligheid",
-  desc: "Duizeligheid uitvragen, BPPV herkennen en behandelen met de juiste repositiemanoeuvres.",
+  topic: "BPPV, duizeligheid & Ucx-hoofdpijn",
+  desc: "Duizeligheid en BPPV herkennen en behandelen, en cervicogene hoofdpijn vanuit de hoge nek onderzoeken en aanpakken.",
   ne: 8
 }, {
-  topic: "Hoge cervicale wervelzuil & hoofdpijn",
-  desc: "Onderzoek en behandeling van de hoge nek bij cervicogene hoofdpijn, met aandacht voor veiligheid.",
+  topic: "Oefentherapie onderste lidmaat",
+  desc: "Evidence-based oefentherapie voor heup, knie en enkel: van klinisch redeneren en belastbaarheid tot een concreet opbouwschema.",
   ne: 8
 }, {
   topic: "Manuele Therapie Refresher: Lx en extremiteiten",

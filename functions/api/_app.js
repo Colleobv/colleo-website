@@ -93,10 +93,11 @@ export const ELEARNINGS = {
   voeding: { naam: "Voeding in sport, revalidatie en herstel", ne: 10, pad: "/elearning-voeding" },
   pijn: { naam: "Complexe pijn: begrijpen en in beweging brengen", ne: 6, pad: "/elearning-pijn" },
 };
+// Per opleiding later aan te vullen: slides: "https://…" (link naar de slides, verschijnt dan in het portaal).
 export const SESSIES = {
   1: { naam: "Manuele Therapie Refresher: Cx en Tx", datum: "di 9 maart 2027", ne: 8 },
-  2: { naam: "BPPV & duizeligheid", datum: "di 11 mei 2027", ne: 8 },
-  3: { naam: "Ucx & hoofdpijn", datum: "di 8 juni 2027", ne: 8 },
+  2: { naam: "BPPV, duizeligheid & Ucx-hoofdpijn", datum: "di 11 mei 2027", ne: 8 },
+  3: { naam: "Oefentherapie onderste lidmaat", datum: "di 8 juni 2027", ne: 8 },
   4: { naam: "Manuele Therapie Refresher: Lx en extremiteiten", datum: "di 21 september 2027", ne: 8 },
   5: { naam: "Organisatie van de praktijk", datum: "di 9 november 2027", ne: 8 },
 };
@@ -279,12 +280,21 @@ export async function cursistInfo(d, email) {
   const laatste = (ins || [])[0] || {};
   const jaar = (ins || []).find((r) => r.opleiding === "jaartraject" && r.status === "betaald");
   let keuze = null; try { keuze = jaar ? JSON.parse(jaar.keuze || "null") : null; } catch {}
+  // los gekochte live opleidingen (betaald): eigen infopagina in het portaal
+  const opleidingen = [];
+  for (const r of ins || []) {
+    const nr = OPLEIDINGEN[r.opleiding]?.sessie;
+    if (!nr || r.status !== "betaald") continue;
+    let k = {}; try { k = JSON.parse(r.keuze || "{}"); } catch {}
+    opleidingen.push({ nr, ...SESSIES[nr], vorm: (k.sessies || {})[nr] || null });
+  }
   return {
     email,
     naam: [laatste.voornaam, laatste.achternaam].filter(Boolean).join(" "),
     riziv: laatste.riziv || "",
     jaartraject: !!jaar,
     keuze,
+    opleidingen,
     toegang: (toe || []).map((t) => ({ item: t.item, tot: t.tot, ...ELEARNINGS[t.item] })),
     aankopen: (ins || []).map((r) => ({ opleiding: r.opleiding, naam: OPLEIDINGEN[r.opleiding]?.naam || r.opleiding, status: r.status })),
     data: Object.fromEntries((dat || []).map((r) => [r.sleutel, r.waarde])),

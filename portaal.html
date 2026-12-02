@@ -741,6 +741,8 @@ p { margin: 0; text-wrap: pretty; }
 #keuzeCard .kz b{font-size:1rem}
 #keuzeCard .kz span{color:var(--muted,#5b6577);font-size:.9rem}
 #keuzeCard .kz a{margin-top:6px;align-self:flex-start}
+#keuzeCard .kz-op{grid-column:1/-1}
+#keuzeCard .kz-op span strong{color:var(--ink,#1b2436)}
 #keuzeCard .kz-sum{margin-top:14px;color:var(--muted,#5b6577);font-size:.92rem}
 #keuzeCard .kz-msg{margin-top:12px;padding:12px 14px;border-radius:12px;background:#fdf3e7;color:#7a4b12;font-size:.92rem}
 body.los .ptl-card,body.los .plan-card:not(#keuzeCard),body.los .dash-grid,body.los #yearRing{display:none!important}
@@ -893,23 +895,23 @@ window.Colleo = (function () {
         { q: "Waarvoor staat een 'refresher' in dit kader?", a: ["Een volledig nieuwe opleiding", "Het opfrissen en verdiepen van bestaande kennis", "Enkel theorie zonder praktijk"], correct: 1 },
         { q: "Hoeveel punten levert deze sessie op?", a: ["4", "8", "12"], correct: 1 },
       ] },
-    { id: 2, topic: "BPPV & duizeligheid", ne: 8, date: "di 11 mei 2027", dur: "19u – 22u", format: "Fysiek of live online",
-      desc: "Duizeligheid uitvragen, BPPV herkennen en behandelen met de juiste repositiemanoeuvres.",
-      lessons: ["Duizeligheid uitvragen en rode vlaggen", "Diagnostische testen per kanaal", "Repositiemanoeuvres in de praktijk"],
-      materials: ["Slides — BPPV & duizeligheid (PDF)", "Voorbereidende artikels (PDF)", "Schema repositiemanoeuvres (PDF)"],
+    { id: 2, topic: "BPPV, duizeligheid & Ucx-hoofdpijn", ne: 8, date: "di 11 mei 2027", dur: "19u – 22u", format: "Fysiek of live online",
+      desc: "Duizeligheid en BPPV herkennen en behandelen, en cervicogene hoofdpijn vanuit de hoge nek onderzoeken en aanpakken.",
+      lessons: ["Duizeligheid uitvragen, rode vlaggen en BPPV-testen", "Repositiemanoeuvres in de praktijk", "Hoge cervicale wervelzuil & cervicogene hoofdpijn"],
+      materials: ["Slides — BPPV, duizeligheid & Ucx-hoofdpijn (PDF)", "Voorbereidende artikels (PDF)", "Schema repositiemanoeuvres (PDF)"],
       quiz: [
         { q: "Welke test gebruik je om BPPV van het achterste kanaal op te sporen?", a: ["Dix-Hallpike", "Lachman", "Thomas-test"], correct: 0 },
-        { q: "Wat doe je bij duizeligheid met neurologische uitvalsverschijnselen?", a: ["Meteen een repositiemanoeuvre uitvoeren", "Doorverwijzen", "Rust adviseren en afwachten"], correct: 1 },
-        { q: "Hoeveel punten levert deze sessie op?", a: ["4", "8", "12"], correct: 1 },
+        { q: "Welke manoeuvre past bij BPPV van het achterste kanaal?", a: ["Epley", "Lasègue", "Spurling"], correct: 0 },
+        { q: "Welke test helpt cervicogene hoofdpijn vanuit de hoge nek te herkennen?", a: ["Flexie-rotatietest", "Trendelenburg", "Finkelstein"], correct: 0 },
       ] },
-    { id: 3, topic: "Hoge cervicale wervelzuil & hoofdpijn", ne: 8, date: "di 8 jun 2027", dur: "19u – 22u", format: "Fysiek of live online",
-      desc: "Onderzoek en behandeling van de hoge nek bij cervicogene hoofdpijn, met aandacht voor veiligheid.",
-      lessons: ["Hoofdpijntypes onderscheiden", "Onderzoek van de hoge cervicale wervelzuil", "Behandeling: manueel en actief"],
-      materials: ["Slides — Hoge cervicale wervelzuil & hoofdpijn (PDF)", "Voorbereidende artikels (PDF)", "Techniekenhandout (PDF)"],
+    { id: 3, topic: "Oefentherapie onderste lidmaat", ne: 8, date: "di 8 jun 2027", dur: "19u – 22u", format: "Fysiek of live online",
+      desc: "Evidence-based oefentherapie voor heup, knie en enkel: van klinisch redeneren en belastbaarheid tot een concreet opbouwschema.",
+      lessons: ["Belastbaarheid en klinisch redeneren", "Oefenprogressies voor heup, knie en enkel", "Van revalidatie naar terugkeer naar sport"],
+      materials: ["Slides — Oefentherapie onderste lidmaat (PDF)", "Voorbereidende artikels (PDF)", "Oefenschema\u2019s (PDF)"],
       quiz: [
-        { q: "Welke test is typisch bij het onderzoek van cervicogene hoofdpijn?", a: ["Flexie-rotatietest", "Straight leg raise", "Hawkins-Kennedy"], correct: 0 },
-        { q: "Wat hoort altijd vooraf te gaan aan behandeling van de hoge nek?", a: ["Screening op rode vlaggen", "Maximale manipulatie", "Niets"], correct: 0 },
-        { q: "Hoeveel punten levert deze sessie op?", a: ["4", "8", "12"], correct: 1 },
+        { q: "Waarop baseer je de opbouw van een oefenprogramma?", a: ["Belastbaarheid en respons van de patiënt", "Een vast schema voor iedereen", "Enkel pijn tijdens rust"], correct: 0 },
+        { q: "Wat is een goed criterium om de belasting op te drijven?", a: ["Klachten blijven aanvaardbaar en herstellen binnen 24 uur", "De patiënt heeft geen tijd meer", "Na exact één week"], correct: 0 },
+        { q: "Welke regio's komen in deze opleiding aan bod?", a: ["Heup, knie en enkel", "Enkel de schouder", "Enkel de nek"], correct: 0 },
       ] },
     { id: 4, topic: "Manuele Therapie Refresher: Lx en extremiteiten", ne: 8, date: "di 21 sep 2027", dur: "19u – 22u", format: "Fysiek of live online",
       desc: "Onderzoek en manipulatie van de lage rug, het bekken en de extremiteiten.",
@@ -1296,7 +1298,8 @@ if (Colleo.requireAuth()) {
   var SESS = {}; (window.Colleo ? Colleo.curriculum : []).forEach(function (c) { SESS[c.id] = c; });
   var VORM = { fysiek: 'Fysiek in Putte', online: 'Live online (webinar)' };
   var datum = function (ms) { return new Date(ms).toLocaleDateString('nl-BE', { day: 'numeric', month: 'long', year: 'numeric' }); };
-  var h = '<div class="plan-head"><span class="eyebrow">' + (C.jaartraject ? 'Jouw keuze' : 'Jouw aankopen') + '</span><h2>' + (C.jaartraject ? 'Zo behaal je je punten' : 'Je e-learnings') + '</h2></div>';
+  var titel = C.jaartraject ? 'Zo behaal je je punten' : ((C.opleidingen || []).length && !(C.toegang || []).length ? 'Je opleiding' + ((C.opleidingen || []).length > 1 ? 'en' : '') : ((C.opleidingen || []).length ? 'Je opleidingen en e-learnings' : 'Je e-learnings'));
+  var h = '<div class="plan-head"><span class="eyebrow">' + (C.jaartraject ? 'Jouw keuze' : 'Jouw aankopen') + '</span><h2>' + titel + '</h2></div>';
   var geen = new URLSearchParams(location.search).get('geen');
   if (new URLSearchParams(location.search).get('ww') === 'ok') h += '<div class="kz-msg" style="background:#e8f8f3;color:#0f5e50">Je wachtwoord is opgeslagen. Voortaan log je in met je e-mailadres en wachtwoord.</div>';
   else if (!C.wachtwoord) h += '<div class="kz-msg">Je hebt nog geen wachtwoord. <a href="/wachtwoord" style="color:inherit;font-weight:600;text-decoration:underline">Kies er nu een</a>, dan log je voortaan snel in.</div>';
@@ -1304,6 +1307,16 @@ if (Colleo.requireAuth()) {
   h += '<div class="kz-grid">';
   (C.toegang || []).forEach(function (t) {
     h += '<div class="kz"><b>E-learning: ' + esc(t.naam) + '</b><span>' + t.ne + ' punten · toegang tot ' + datum(t.tot) + '</span><a class="btn btn-accent" href="' + esc(t.pad) + '">Open de e-learning</a></div>';
+  });
+  (C.opleidingen || []).forEach(function (o) {
+    var online = o.vorm === 'online';
+    h += '<div class="kz kz-op"><b>' + esc(o.naam) + '</b>' +
+      '<span>' + esc(o.datum) + ' · deuren open 18u30, start 19u00, einde 22u00 · ' + (o.ne || 8) + ' Pro-Q-Kine punten</span>' +
+      '<span><strong>Hoe:</strong> ' + (online ? 'live online (webinar). De link om deel te nemen krijg je enkele dagen vooraf per e-mail.' : 'fysiek in Putte. Het exacte adres krijg je ruim op tijd per e-mail.') + '</span>' +
+      '<span><strong>Voorbereiding:</strong> 2 artikels om vooraf te lezen. Je krijgt ze ruim op tijd van ons.</span>' +
+      '<span><strong>Na de opleiding:</strong> vul je de cursusevaluatie in via je Pro-Q-Kine-portfolio, dan worden je punten toegekend. <a href="/handleiding-cursusevaluatie.html" style="color:var(--accent-ink)">Zo doe je dat</a>.</span>' +
+      (o.slides ? '<a class="btn btn-accent" href="' + esc(o.slides) + '" target="_blank" rel="noopener">Download de slides</a>' : '<span><strong>Slides:</strong> verschijnen hier na de opleiding.</span>') +
+    '</div>';
   });
   var se = (C.keuze && C.keuze.sessies) || {};
   Object.keys(se).forEach(function (nr) {
@@ -1316,7 +1329,7 @@ if (Colleo.requireAuth()) {
   h += '<p class="kz-sum"><a href="/wachtwoord" style="color:var(--accent-ink);font-weight:600">' + (C.wachtwoord ? 'Wachtwoord wijzigen' : 'Wachtwoord kiezen') + '</a></p>';
   if (open.length) h += '<p class="kz-sum">Nog niet betaald: ' + open.map(function (a) { return esc(a.naam); }).join(', ') + '. Zodra je betaling binnen is, krijg je toegang.</p>';
   card.innerHTML = h; card.hidden = false;
-  if (!C.jaartraject) document.body.classList.add('los');
+  if (!C.jaartraject) { document.body.classList.add('los'); var gs = document.getElementById('greetSub'); if (gs) gs.textContent = 'Hier vind je alle info over je opleidingen en e-learnings bij Colleo.'; }
 })();
 </script>
 </body>

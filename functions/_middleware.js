@@ -22,6 +22,10 @@ const PUBLIC = [
   /^\/login(\.html)?\/?$/,
   /^\/api\/(login|login-link|auth|logout|data|wachtwoord)$/,
   /^\/sync\.js$/,
+  /^\/koop\.js$/,
+  // Pro-Q-Kine-handleidingen: ook voor losse kopers bereikbaar
+  /^\/handleiding-[a-z-]+(\.html)?\/?$/,
+  /^\/handleidingen\//,
 ];
 // Cursistenportaal: enkel voor ingelogde cursisten (of het team met het sitewachtwoord).
 const CURSIST = /^\/(portaal|profiel|les|wachtwoord)(\.html)?\/?$/;
