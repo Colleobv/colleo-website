@@ -2,15 +2,22 @@
 
 Website van Colleo BV (colleo.be). Elke push naar `main` wordt automatisch gepubliceerd via Cloudflare Pages (project "colleo").
 
-## Wachtwoordscherm (tijdelijk)
+## Wachtwoordscherm
 
-De site staat achter een wachtwoord zolang ze nog niet af is. Het wachtwoord staat in de omgevingsvariabele `SITE_PASSWORD` bij de host (Cloudflare Pages: Settings → Variables and Secrets; Netlify: Site configuration → Environment variables). Na een wijziging opnieuw deployen.
+Sinds 2 december 2026 is de publieke site open: het algemene wachtwoordscherm is weg (laatste regels van `gate()` in `functions/_middleware.js`; daar staat ook hoe je het terugzet).
 
-- E-learning Complexe pijn (`/elearning-pijn`) heeft een apart wachtwoord voor deelnemers: `ELEARNING_PASSWORD`. Daarmee kom je enkel op de e-learning, niet op de rest van de site. Het sitewachtwoord werkt ook op de e-learning. Zolang `ELEARNING_PASSWORD` niet is ingesteld, blijft de e-learning open.
-- Altijd vrij: `/img/*`, `/vendor/*` (zie `PUBLIC` in de code).
-- Uitloggen: `/__logout`.
-- Code: `functions/_middleware.js` (Cloudflare) en `netlify/edge-functions/gate.js` (Netlify) — hou beide gelijk.
-- Bij lancering: **`functions/_middleware.js` niet verwijderen**: het beschermt ook het cursistenportaal en de e-learnings. Enkel `SITE_PASSWORD` weghalen is niet genoeg om de site te openen; pas daarvoor de laatste regels van `gate()` aan (algemeen wachtwoordscherm). Netlify wordt niet meer gebruikt.
+- **`functions/_middleware.js` niet verwijderen**: het beschermt nog altijd het cursistenportaal (`/portaal`, `/profiel`, `/les`, `/wachtwoord`) en de e-learnings (enkel met toegang).
+- `SITE_PASSWORD` blijft nuttig voor het team: wie ermee inlogt (via een e-learning- of portaalpagina), ziet het portaal en de e-learnings als voorbeeldweergave.
+- E-learning Complexe pijn (`/elearning-pijn`): het gedeelde `ELEARNING_PASSWORD` blijft werken voor de groep van 2026.
+- Uitloggen: `/__logout`. Netlify wordt niet meer gebruikt.
+
+## Menu
+
+Het menu bovenaan en de links in de footer staan op één plek: `menu.js` (lijsten `MENU` en `FOOTER`). Elke pagina heeft een lege `<div class="nav-links"></div>` en `<div class="footer-links"></div>` en laadt `<script src="/menu.js"></script>`. De menuknop op gsm zit ook in dat script.
+
+## Delen en zoekmachines
+
+Elke publieke pagina heeft een beschrijving en deelinfo (`og:`-tags) met de deelafbeelding `img/deel.jpg` (1200 × 630). Daarnaast `robots.txt` (portaal, beheer en statistieken uitgesloten) en `sitemap.xml`.
 
 ## Statistieken (cookievrij)
 
@@ -42,9 +49,9 @@ Tips:
 
 ## Aanbod, keuzes en cursistenaccounts
 
-- **Aanbod en prijzen** staan op één plek: `functions/api/_app.js` (`PRIJS`, `ELEARNINGS`, `SESSIES`, `OPLEIDINGSJAAR`). Jaartraject €850, losse e-learning €150, losse live opleiding €195.
+- **Aanbod en prijzen** staan op één plek: `functions/api/_app.js` (`PRIJS`, `ELEARNINGS`, `SESSIES`, `OPLEIDINGSJAAR`). Jaartraject €850, losse e-learning €150, avondopleiding €195.
 - **Jaartraject:** bij inschrijving kiest de deelnemer e-learnings (samen max. 24 punten tellen mee) en live opleidingen (fysiek of webinar), samen minstens 40 punten. De server controleert dat. Alle live opleidingen mag hij meevolgen; de keuze dient voor planning en toegang.
-- **Losse aankoop:** knop op de e-learningpagina en per opleiding op de programmapagina (`koop.js`).
+- **Losse aankoop:** knop op de e-learningpagina en per opleiding op de pagina's Jaarprogramma en Avondopleidingen (`koop.js`). De knoppen voor de avondopleidingen staan voorlopig uit.
 - **Toegang:** zodra een inschrijving in het beheer op "Betaald" komt, krijgt de cursist toegang tot zijn e-learnings (tabel `toegang`): jaartraject tot 31/12 van het opleidingsjaar, losse e-learning tot 31/12 van het jaar van aankoop. "Geannuleerd" neemt de toegang weer weg. Later doet de Mollie-betaling dit automatisch.
 - **Inloggen:** met e-mailadres en wachtwoord op colleo.be/login. Na betaling krijgt de cursist een welkomstmail met een link (7 dagen geldig) om zijn wachtwoord te kiezen. "Wachtwoord vergeten of nog geen wachtwoord?" stuurt een nieuwe link (30 min geldig). Wachtwoorden worden versleuteld bewaard (PBKDF2, tabel `wachtwoord`). In het beheer kan je per inschrijving zelf zo'n link kopiëren. Wijzigen kan ook in het profiel.
 - **Portaal per account:** `/portaal`, `/profiel`, `/les` en de e-learnings zijn enkel voor ingelogde cursisten (het team met het sitewachtwoord ziet een voorbeeldweergave). De voortgang wordt op de server bewaard (tabel `gebruiker_data`, via `sync.js` en `/api/data`), dus op elk toestel dezelfde.

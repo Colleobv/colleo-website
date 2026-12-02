@@ -182,9 +182,12 @@ async function gate(request, password, elearnPassword, next, env) {
     return new Response(null, { status: 303, headers: { Location: "/login?next=" + encodeURIComponent(path + url.search) } });
   }
 
-  if (!password) return loginPage("/", "Er is nog geen wachtwoord ingesteld voor deze website.", 503);
-  if (hasSite) return withNoindex();
-  return loginPage(path + url.search);
+  // De publieke site is open (wachtwoordscherm verwijderd op 2 dec 2026).
+  // Wil je het algemene wachtwoordscherm terug? Vervang de regel hieronder door:
+  //   if (!password) return loginPage("/", "Er is nog geen wachtwoord ingesteld voor deze website.", 503);
+  //   if (hasSite) return withNoindex();
+  //   return loginPage(path + url.search);
+  return next();
 }
 
 // Zet de gegevens van de ingelogde cursist bovenaan de pagina; /sync.js zet ze klaar voor de pagina
