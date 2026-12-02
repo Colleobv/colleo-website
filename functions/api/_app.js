@@ -52,7 +52,7 @@ export function json(data, status = 200, extra = {}) {
 
 // Opleidingen die je kan boeken. Prijzen in euro; de server bepaalt het bedrag, niet de browser.
 export const OPLEIDINGEN = {
-  jaartraject: { naam: "Jaartraject (5 avondsessies + 2 peer reviews)", prijs: 810 },
+  jaartraject: { naam: "Jaartraject (5 avondsessies + 2 peer reviews)", prijs: 850 },
 };
 
 // ---- beheerlogin ----
