@@ -115,7 +115,7 @@ export function inlogMail({ voornaam, link, welkom, items, wachtwoord }) {
 
   const text = [aanhef, ...blokken.map(([t, v]) =>
     t === "lijst" ? v.map((x) => "- " + x).join("\n") : t === "knop" ? `${v}:\n${link}` : v
-  ), "Warme groeten,\nJan en Koen\nHet Colleo-team\ncolleo.be"].join("\n\n");
+  ), "Warme groeten,\nHet Colleo-team\ncolleo.be"].join("\n\n");
 
   const html = `<div style="font-family:Segoe UI,Arial,sans-serif;font-size:15px;line-height:1.6;color:#1b2436;max-width:560px">
 <p>${esc(aanhef)}</p>
