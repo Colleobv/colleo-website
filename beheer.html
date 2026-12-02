@@ -341,6 +341,9 @@
       .catch(function (e) { btn.disabled = false; if (e.message) { $("psaved").style.color = "var(--danger)"; $("psaved").textContent = e.message; } });
   }
 
+  window.colleoTestmail = function () {
+    return fetch("/api/beheer", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ actie: "testmail" }) }).then(function (r) { return r.json(); });
+  };
   $("csv").addEventListener("click", function () {
     if (!data) return;
     var cols = [["Datum", function (r) { return new Date(r.ts).toISOString().slice(0, 10); }], ["Voornaam", "voornaam"], ["Achternaam", "achternaam"], ["E-mail", "email"], ["Gsm", "telefoon"], ["RIZIV", "riziv"], ["Pro-Q-Kine-code", function (r) { return pqk(r); }],

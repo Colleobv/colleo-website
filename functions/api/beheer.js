@@ -2,7 +2,7 @@
 // POST /api/beheer {id, status?, opmerking?} — status of notitie aanpassen
 //   status "betaald" geeft toegang tot de gekozen e-learnings en mailt een inloglink; "geannuleerd" neemt de toegang weg.
 // POST /api/beheer {id, actie: "inloglink"} — maakt een inloglink (7 dagen geldig) om zelf door te sturen
-import { appDb, json, isAdmin, sameOrigin, clean, OPLEIDINGEN, ELEARNINGS, SESSIES, VORMEN, PRIJS, geefToegang, neemToegangWeg, maakInloglink } from "./_app.js";
+import { appDb, json, isAdmin, sameOrigin, clean, adminEmail, OPLEIDINGEN, ELEARNINGS, SESSIES, VORMEN, PRIJS, geefToegang, neemToegangWeg, maakInloglink } from "./_app.js";
 import { stuurMail, inlogMail, mailKlaar } from "./_mail.js";
 
 const STATUSSEN = ["nieuw", "betaald", "geannuleerd"];
@@ -23,6 +23,13 @@ export async function onRequestPost({ request, env }) {
   if (!d) return json({ error: "no_db" }, 503);
   let b = {};
   try { b = await request.json(); } catch { return json({ error: "body" }, 400); }
+  if (b.actie === "testmail") {
+    const to = adminEmail(env);
+    if (!mailKlaar(env)) return json({ ok: false, reden: "De mailinstellingen (SMTP_HOST, SMTP_USER, SMTP_PASS) zijn niet volledig." });
+    const link = new URL("/login", request.url).toString();
+    const r = await stuurMail(env, { to, ...inlogMail({ voornaam: "Koen", link, welkom: true, items: [OPLEIDINGEN.jaartraject.naam, "E-learning: " + ELEARNINGS.voeding.naam] }) });
+    return json({ ...r, to });
+  }
   const id = String(b.id || "");
   if (!id) return json({ error: "id" }, 400);
   if (b.actie === "inloglink") {
