@@ -1657,7 +1657,7 @@ function Aanpak({
     className: "lbl"
   }, React.createElement("b", null, "Inschrijving Colleo"), "5 sessies + 2 peer reviews + begeleiding"), React.createElement("div", {
     className: "amt"
-  }, euro2(prices.inschrijving))), React.createElement("div", {
+  }, euro2(prices.inschrijving), React.createElement("small", null, " geen btw"))), React.createElement("div", {
     className: "calc-total"
   }, React.createElement("span", {
     className: "lbl"
@@ -1990,7 +1990,7 @@ function InschrijfModal({
     className: "summary"
   }, React.createElement("span", {
     className: "k"
-  }, "Inschrijving"), React.createElement("span", {
+  }, "Inschrijving (geen btw)"), React.createElement("span", {
     className: "v"
   }, euro2(prices.inschrijving))), err && React.createElement("p", {
     style: {
