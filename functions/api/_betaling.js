@@ -69,15 +69,21 @@ export const haalBetaling = (env, id) => mollie(env, "GET", "/payments/" + encod
 
 // ---- na betaling: toegang, welkomstmail, factuur ----
 // Wordt gebruikt door de Mollie-melding én door het beheer ("Betaald"). Geeft { mail, factuur } terug.
+// Particulieren krijgen de factuur als bijlage bij deze welkomstmail (geen aparte mail van Billit meer).
 export async function naBetaling(env, d, request, row, { factuur = true } = {}) {
   const items = await geefToegang(d, row);
   let mail = null, fact = null;
+  if (factuur && billitKlaar(env) && !row.factuur_id) fact = await maakFactuur(env, d, row, { zelfMailen: mailKlaar(env) });
   if (mailKlaar(env)) {
     const link = await maakInloglink(d, request, row.email, 7 * 24 * 60, true);
     const namen = [OPLEIDINGEN[row.opleiding]?.naam, ...items.map((x) => "E-learning: " + ELEARNINGS[x].naam)].filter((v, i, a) => v && a.indexOf(v) === i);
-    try { mail = await stuurMail(env, { to: row.email, ...inlogMail({ voornaam: row.voornaam, link, welkom: true, items: namen }) }); } catch (e) { mail = { ok: false, reden: e.message }; }
+    const pdf = fact?.pdf || null;
+    try {
+      mail = await stuurMail(env, { to: row.email, ...inlogMail({ voornaam: row.voornaam, link, welkom: true, items: namen, factuur: !!pdf }), bijlagen: pdf ? [pdf] : [] });
+    } catch (e) { mail = { ok: false, reden: e.message }; }
+    if (pdf && !mail?.ok) await stuurFactuurViaBillit(env, d, row, fact.id); // mail mislukt: Billit verstuurt de factuur toch
   }
-  if (factuur && billitKlaar(env) && !row.factuur_id) fact = await maakFactuur(env, d, row);
+  if (fact) delete fact.pdf;
   return { mail, factuur: fact };
 }
 
@@ -141,8 +147,38 @@ export function factuurBody(row, env = {}) {
   };
 }
 
-// Maakt de factuur in Billit en verstuurt ze: via Peppol voor een onderneming, anders per e-mail.
-export async function maakFactuur(env, d, row) {
+// Haalt de PDF van een factuur op in Billit. Billit maakt de PDF soms pas na een paar seconden, dus we proberen enkele keren.
+async function haalFactuurPdf(env, id) {
+  for (let poging = 0; poging < 4; poging++) {
+    if (poging) await new Promise((r) => setTimeout(r, 2000));
+    try {
+      const o = await billit(env, "GET", "/v1/orders/" + encodeURIComponent(id));
+      const f = o?.OrderPDF;
+      let inhoud = f?.FileContent, naam = f?.FileName;
+      if (!inhoud && f?.FileID) {
+        const file = await billit(env, "GET", "/v1/files/" + encodeURIComponent(f.FileID));
+        inhoud = file?.FileContent; naam = naam || file?.FileName;
+      }
+      if (inhoud) return { naam: naam || `Factuur_${o?.OrderNumber || id}.pdf`, type: "application/pdf", base64: inhoud };
+    } catch {}
+  }
+  return null;
+}
+
+async function stuurFactuurViaBillit(env, d, row, id) {
+  try {
+    await billit(env, "POST", "/v1/orders/commands/send", { Transporttype: "SMTP", OrderIDs: [Number(id)] }, "colleo-verstuur-" + row.id);
+    return true;
+  } catch (e) {
+    await notitie(d, row.id, `Factuur ${id} aangemaakt in Billit, maar versturen lukte niet (${e.message}). Verstuur ze zelf in Billit.`);
+    return false;
+  }
+}
+
+// Maakt de factuur in Billit en verstuurt ze: via Peppol voor een onderneming.
+// Voor een particulier: met zelfMailen haalt ze de PDF op, die met onze eigen mail meegaat (resultaat.pdf);
+// lukt dat niet, of zonder zelfMailen, dan verstuurt Billit ze per e-mail.
+export async function maakFactuur(env, d, row, { zelfMailen = false } = {}) {
   try {
     const orderId = await billit(env, "POST", "/v1/orders", factuurBody(row, env), "colleo-factuur-" + row.id);
     const id = typeof orderId === "object" && orderId ? (orderId.OrderID || orderId.id) : orderId;
@@ -156,14 +192,25 @@ export async function maakFactuur(env, d, row) {
         await notitie(d, row.id, `Factuur ${id} kon niet automatisch op betaald gezet worden in Billit (${e.message}). Zet ze zelf op betaald.`);
       }
     }
-    const kanaal = row.factuur_type === "onderneming" ? "Peppol" : "SMTP";
-    try {
-      await billit(env, "POST", "/v1/orders/commands/send", { Transporttype: kanaal, OrderIDs: [Number(id)] }, "colleo-verstuur-" + row.id);
-      return { ok: true, id: String(id), verstuurd: kanaal === "Peppol" ? "Peppol" : "e-mail" };
-    } catch (e) {
-      await notitie(d, row.id, `Factuur ${id} aangemaakt in Billit, maar versturen lukte niet (${e.message}). Verstuur ze zelf in Billit.`);
-      return { ok: false, id: String(id), fout: e.message };
+    if (row.factuur_type === "onderneming") {
+      try {
+        await billit(env, "POST", "/v1/orders/commands/send", { Transporttype: "Peppol", OrderIDs: [Number(id)] }, "colleo-verstuur-" + row.id);
+        return { ok: true, id: String(id), verstuurd: "Peppol" };
+      } catch (e) {
+        await notitie(d, row.id, `Factuur ${id} aangemaakt in Billit, maar versturen via Peppol lukte niet (${e.message}). Verstuur ze zelf in Billit.`);
+        return { ok: false, id: String(id), fout: e.message };
+      }
     }
+    if (zelfMailen) {
+      const pdf = await haalFactuurPdf(env, id);
+      if (pdf) {
+        try { await billit(env, "PATCH", "/v1/orders/" + encodeURIComponent(id), { IsSent: true }); } catch {}
+        return { ok: true, id: String(id), verstuurd: "bijlage bij onze mail", pdf };
+      }
+      await notitie(d, row.id, `PDF van factuur ${id} kon niet opgehaald worden; Billit verstuurt ze apart per e-mail.`);
+    }
+    const ok = await stuurFactuurViaBillit(env, d, row, id);
+    return { ok, id: String(id), verstuurd: ok ? "e-mail (Billit)" : null };
   } catch (e) {
     await notitie(d, row.id, `Automatische factuur lukte niet (${e.message}). Maak ze zelf in Billit.`);
     return { ok: false, fout: e.message };
@@ -185,9 +232,13 @@ export async function startOverschrijving(env, d, request, row) {
   const r = { ...row, betaalwijze: "overschrijving", mededeling };
   const info = { iban: fmtIban(env.COLLEO_IBAN), mededeling, bedrag: euroTekst(row.bedrag), dagen: BETAALTERMIJN };
   let factuur = null;
-  if (billitKlaar(env)) factuur = await maakFactuur(env, d, r);
+  if (billitKlaar(env)) factuur = await maakFactuur(env, d, r, { zelfMailen: mailKlaar(env) });
+  const pdf = factuur?.pdf || null;
+  if (factuur) delete factuur.pdf;
   if (mailKlaar(env)) {
-    try { await stuurMail(env, { to: row.email, ...overschrijvingMail({ voornaam: row.voornaam, naam: OPLEIDINGEN[row.opleiding]?.naam || row.opleiding, ...info }) }); } catch {}
+    let m = null;
+    try { m = await stuurMail(env, { to: row.email, ...overschrijvingMail({ voornaam: row.voornaam, naam: OPLEIDINGEN[row.opleiding]?.naam || row.opleiding, ...info, factuur: !!pdf }), bijlagen: pdf ? [pdf] : [] }); } catch {}
+    if (pdf && !m?.ok) await stuurFactuurViaBillit(env, d, r, factuur.id);
   }
   return { ...info, factuur };
 }

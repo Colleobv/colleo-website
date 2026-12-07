@@ -12,7 +12,8 @@ export const mailKlaar = (env) => !!(env.SMTP_HOST && env.SMTP_USER && env.SMTP_
 const b64 = (str) => btoa(unescape(encodeURIComponent(str)));
 const hdr = (str) => /^[\x20-\x7e]*$/.test(str) ? str : `=?UTF-8?B?${b64(str)}?=`;
 
-export async function stuurMail(env, { to, subject, text, html }) {
+// bijlagen: [{ naam: "Factuur.pdf", type: "application/pdf", base64: "…" }]
+export async function stuurMail(env, { to, subject, text, html, bijlagen = [] }) {
   if (!mailKlaar(env)) return { ok: false, reden: "geen_smtp" };
   const from = env.SMTP_FROM || env.SMTP_USER;
   const socket = connect({ hostname: env.SMTP_HOST, port: Number(env.SMTP_PORT || 465) }, { secureTransport: "on", allowHalfOpen: false });
@@ -43,7 +44,9 @@ export async function stuurMail(env, { to, subject, text, html }) {
     return r;
   }
   const grens = "colleo-" + crypto.randomUUID();
-  const body = [
+  const mix = "colleo-mix-" + crypto.randomUUID();
+  const bijl = (bijlagen || []).filter((b) => b && b.base64);
+  const kop = [
     `From: ${hdr("Colleo")} <${from}>`,
     `To: <${to}>`,
     `Reply-To: <${env.SMTP_USER}>`,
@@ -51,8 +54,8 @@ export async function stuurMail(env, { to, subject, text, html }) {
     `Date: ${new Date().toUTCString()}`,
     `Message-ID: <${crypto.randomUUID()}@${from.split("@")[1] || "colleo.be"}>`,
     "MIME-Version: 1.0",
-    `Content-Type: multipart/alternative; boundary="${grens}"`,
-    "",
+  ];
+  const alt = [
     `--${grens}`,
     "Content-Type: text/plain; charset=UTF-8",
     "Content-Transfer-Encoding: base64",
@@ -64,8 +67,26 @@ export async function stuurMail(env, { to, subject, text, html }) {
     "",
     b64(html || text).replace(/.{76}/g, "$&\r\n"),
     `--${grens}--`,
+  ];
+  const body = (bijl.length ? [
+    ...kop,
+    `Content-Type: multipart/mixed; boundary="${mix}"`,
     "",
-  ].join("\r\n");
+    `--${mix}`,
+    `Content-Type: multipart/alternative; boundary="${grens}"`,
+    "",
+    ...alt,
+    ...bijl.flatMap((b) => [
+      `--${mix}`,
+      `Content-Type: ${b.type || "application/pdf"}; name="${hdr(b.naam)}"`,
+      "Content-Transfer-Encoding: base64",
+      `Content-Disposition: attachment; filename="${hdr(b.naam)}"`,
+      "",
+      String(b.base64).replace(/\s+/g, "").replace(/.{76}/g, "$&\r\n"),
+    ]),
+    `--${mix}--`,
+    "",
+  ] : [...kop, `Content-Type: multipart/alternative; boundary="${grens}"`, "", ...alt, ""]).join("\r\n");
   try {
     await cmd(null, [220]);
     await cmd("EHLO colleo.be", [250]);
@@ -88,7 +109,7 @@ export async function stuurMail(env, { to, subject, text, html }) {
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // Mail met inloglink (na betaling = welkomstmail, of bij aanvraag via colleo.be/login).
-export function inlogMail({ voornaam, link, welkom, items, wachtwoord }) {
+export function inlogMail({ voornaam, link, welkom, items, wachtwoord, factuur }) {
   wachtwoord = wachtwoord || welkom;
   const aanhef = voornaam ? `Dag ${voornaam},` : "Dag,";
   const knop = wachtwoord ? "Kies je wachtwoord" : "Inloggen bij Colleo";
@@ -101,6 +122,7 @@ export function inlogMail({ voornaam, link, welkom, items, wachtwoord }) {
     ["p", "Van harte welkom bij Colleo! Je betaling is goed ontvangen en je inschrijving is helemaal in orde."],
     ["p", "Bedankt voor je vertrouwen. Colleo is opgericht door kinesitherapeuten, voor kinesitherapeuten, en dat je voor ons kiest, betekent veel voor ons. We kijken ernaar uit om er samen met jou een boeiend en vruchtbaar opleidingsjaar van te maken."],
     ...(lijst.length ? [["p", "Je bent ingeschreven voor:"], ["lijst", lijst]] : []),
+    ...(factuur ? [["p", "Je factuur vind je in bijlage. Die is al betaald, je hoeft dus niets meer te doen."]] : []),
     ["p", "In je persoonlijke portaal vind je alles op één plek: je gekozen opleidingen en e-learnings, je voortgang en wat je dit jaar nog in orde moet brengen voor Pro-Q-Kine, met handige stappenplannen. Om te starten kies je eerst een wachtwoord:"],
     ["knop", knop],
     ["klein", `${geldig} ${later}`],
@@ -131,14 +153,14 @@ ${blokken.map(([t, v]) =>
 }
 
 // Bevestiging bij betalen met overschrijving: rekeningnummer, bedrag en gestructureerde mededeling.
-export function overschrijvingMail({ voornaam, naam, bedrag, iban, mededeling, dagen }) {
+export function overschrijvingMail({ voornaam, naam, bedrag, iban, mededeling, dagen, factuur }) {
   const aanhef = voornaam ? `Dag ${voornaam},` : "Dag,";
   const rijen = [["Bedrag", bedrag], ["Rekeningnummer", iban], ["Op naam van", "Colleo BV"], ["Mededeling", mededeling]];
   const p = [
     `Bedankt voor je inschrijving bij Colleo voor: ${naam}.`,
     `Je koos om te betalen met een overschrijving. Wil je het bedrag binnen ${dagen} dagen overschrijven met deze gegevens? Gebruik zeker de gestructureerde mededeling, dan herkennen we je betaling automatisch.`,
   ];
-  const na = "Zodra je betaling binnen is, krijg je een e-mail om je wachtwoord te kiezen en in te loggen op je portaal. Je factuur ontvang je apart.";
+  const na = "Zodra je betaling binnen is, krijg je een e-mail om je wachtwoord te kiezen en in te loggen op je portaal. " + (factuur ? "Je factuur vind je in bijlage." : "Je factuur ontvang je apart.");
   const vraag = "Vragen? Antwoord gewoon op deze mail of schrijf naar info@colleo.be.";
   const text = [aanhef, ...p, rijen.map(([k, v]) => `${k}: ${v}`).join("\n"), na, vraag, "Warme groeten,\nHet Colleo-team\ncolleo.be"].join("\n\n");
   const html = `<div style="font-family:Segoe UI,Arial,sans-serif;font-size:15px;line-height:1.6;color:#1b2436;max-width:560px">
