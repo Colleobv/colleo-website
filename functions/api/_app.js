@@ -122,6 +122,8 @@ export const OPLEIDINGEN = {
   jaartraject: { naam: `Jaartraject ${OPLEIDINGSJAAR} (keuze tot ${NODIG_NE} punten + 2 peer reviews)`, prijs: PRIJS.jaartraject },
   ...Object.fromEntries(Object.entries(ELEARNINGS).map(([k, e]) => [`elearning-${k}`, { naam: `E-learning: ${e.naam}`, prijs: PRIJS.elearning, elearning: k }])),
   ...Object.fromEntries(Object.entries(SESSIES).map(([k, x]) => [`sessie-${k}`, { naam: `Live opleiding: ${x.naam} (${x.datum})`, prijs: PRIJS.sessie, sessie: k }])),
+  // Enkel voor het beheer (/api/testbetaling): controle van de betaalflow met €1. Niet te koop via het inschrijfformulier.
+  testbetaling: { naam: "Testbetaling (controle betaalflow)", prijs: 1, test: true },
 };
 
 // Keuze bij het jaartraject: { elearnings: ["finance", ...], sessies: { "1": "fysiek" | "online", ... } }

@@ -12,7 +12,7 @@ export async function onRequestPost({ request, env }) {
 
   if (b.website) return json({ ok: true }); // honeypot: bots vullen dit verborgen veld in
 
-  const opleiding = OPLEIDINGEN[b.opleiding] ? b.opleiding : "jaartraject";
+  const opleiding = OPLEIDINGEN[b.opleiding] && !OPLEIDINGEN[b.opleiding].test ? b.opleiding : "jaartraject";
   // Losse e-learnings zijn tijdelijk niet te koop: accreditatie aangevraagd, nog niet toegekend.
   if (OPLEIDINGEN[opleiding].elearning) return json({ error: "Losse e-learnings zijn voorlopig niet te koop. Hun accreditatie is aangevraagd maar nog niet toegekend." }, 400);
   const product = OPLEIDINGEN[opleiding];
