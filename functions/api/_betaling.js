@@ -147,6 +147,15 @@ export async function maakFactuur(env, d, row) {
     const orderId = await billit(env, "POST", "/v1/orders", factuurBody(row, env), "colleo-factuur-" + row.id);
     const id = typeof orderId === "object" && orderId ? (orderId.OrderID || orderId.id) : orderId;
     await d.prepare(`UPDATE inschrijving SET factuur_id = ?, gewijzigd = ? WHERE id = ?`).bind(String(id), Date.now(), row.id).run();
+    // Online betaald (Mollie): factuur in Billit meteen op "betaald" zetten vóór het versturen,
+    // anders vraagt de mail van Billit de klant om nog eens over te schrijven.
+    if (row.betaalwijze !== "overschrijving" && row.status === "betaald") {
+      try {
+        await billit(env, "PATCH", "/v1/orders/" + encodeURIComponent(id), { Paid: true, PaidDate: new Date().toISOString().slice(0, 10) });
+      } catch (e) {
+        await notitie(d, row.id, `Factuur ${id} kon niet automatisch op betaald gezet worden in Billit (${e.message}). Zet ze zelf op betaald.`);
+      }
+    }
     const kanaal = row.factuur_type === "onderneming" ? "Peppol" : "SMTP";
     try {
       await billit(env, "POST", "/v1/orders/commands/send", { Transporttype: kanaal, OrderIDs: [Number(id)] }, "colleo-verstuur-" + row.id);
