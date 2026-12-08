@@ -98,7 +98,7 @@ export function json(data, status = 200, extra = {}) {
 export const OPLEIDINGSJAAR = 2027;
 export const NODIG_NE = 40;        // Pro-Q-Kine: navormingseenheden per jaar
 export const MAX_ELEARNING_NE = 24; // Pro-Q-Kine: maximum via e-learning per jaar
-export const PRIJS = { jaartraject: 850, elearning: 150, sessie: 195 };
+export const PRIJS = { jaartraject: 850, elearning: 95, sessie: 195 };
 
 export const ELEARNINGS = {
   finance: { naam: "Organisatie van de praktijk – personal finance", ne: 10, pad: "/elearning-finance" },

@@ -1,5 +1,5 @@
 /* Colleo — losse aankoop (e-learning of live opleiding).
-   Gebruik: <button data-koop="elearning-finance" data-naam="..." data-prijs="150">  of  data-koop="sessie-2".
+   Gebruik: <button data-koop="elearning-finance" data-naam="..." data-prijs="95">  of  data-koop="sessie-2".
    Bij een live opleiding kiest de koper fysiek of webinar. De prijs wordt op de server bepaald. */
 (function () {
   var css = '' +
