@@ -24,7 +24,7 @@ const PUBLIC = [
   /^\/statistieken(\.html)?\/?$/,
   // cursistenlogin: ook bereikbaar zolang de rest van de site achter het wachtwoordscherm staat
   /^\/login(\.html)?\/?$/,
-  /^\/api\/(login|login-link|auth|logout|data|wachtwoord)$/,
+  /^\/api\/(login|login-link|auth|logout|data|wachtwoord|feedback)$/,
   /^\/sync\.js$/,
   /^\/koop\.js$/,
   /^\/fragment\.js$/,

@@ -736,8 +736,8 @@ window.META = {"titel": "Complexe pijn: begrijpen en in beweging brengen", "lede
     });
   }
 
-  // ── feedback (verstuurd naar info@colleo.be via Web3Forms) ──
-  const FB_KEY = 'e91967ca-e76f-48a0-a7e3-622bb54e2dc1';
+  // ── feedback (bewaard op de website, te bekijken in het beheer; enkel bij een vraag volgt een mail) ──
+  const FB_MODULE = 'pijn';
   const SCHAAL = ['Zeer goed', 'Goed', 'Neutraal', 'Matig', 'Slecht'];
   const FBQ = [
     { id: 'inhoud', q: 'Wat vond je van de inhoud?', a: SCHAAL },
@@ -788,11 +788,11 @@ window.META = {"titel": "Complexe pijn: begrijpen en in beweging brengen", "lede
       data['Naam'] = naam || 'anoniem';
       if (mail) data.email = mail;
       data['Score eindtoets'] = st.toets.score + '%';
-      const body = Object.assign({ access_key: FB_KEY, subject: (vraag ? 'VRAAG + feedback' : 'Feedback') + ' e-learning ' + META.titel.split(':')[0] + (naam ? ' – ' + naam : ''), from_name: 'Colleo e-learning', botcheck: '' }, data);
+      const antw = Object.assign({}, data); delete antw['Naam']; delete antw.email; delete antw['Inhoudelijke vraag']; delete antw['Score eindtoets'];
       btn.disabled = true; err.hidden = true; btn.innerHTML = 'Bezig met versturen…';
-      fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
+      fetch('/api/feedback', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ module: FB_MODULE, antwoorden: antw, naam: naam, email: mail, vraag: vraag, score: st.toets.score }) })
         .then(function (r) { return r.json(); })
-        .then(function (j) { if (!j.success) throw new Error(j.message || 'fout'); st.feedback = true; save(); if (window.colleoTrack) window.colleoTrack('feedback', 'verstuurd'); go(cur + 1); })
+        .then(function (j) { if (!j.ok) throw new Error(j.error || 'fout'); st.feedback = true; save(); if (window.colleoTrack) window.colleoTrack('feedback', 'verstuurd'); go(cur + 1); })
         .catch(function () {
           btn.disabled = false; btn.innerHTML = 'Opnieuw proberen ' + icon('arrow', 18); err.hidden = false;
           err.innerHTML = 'Het versturen is niet gelukt. Probeer opnieuw, of mail je feedback naar <a href="mailto:info@colleo.be">info@colleo.be</a>.';

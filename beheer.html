@@ -90,6 +90,24 @@
   .pqk-item.copied code { color:var(--ok); }
   .pqk-opts { display:flex; align-items:center; gap:8px; font-size:13.5px; color:var(--muted); }
 
+  /* feedback e-learnings */
+  .fb-sum { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin-bottom:14px; }
+  .fb-sum .s { background:var(--surface-2); border:1px solid var(--hairline); border-radius:14px; padding:12px 14px; }
+  .fb-sum .s b { display:block; font-size:14px; }
+  .fb-sum .s span { color:var(--muted); font-size:13px; }
+  .fb-sum .s .big { font-family:"Bricolage Grotesque",Georgia,serif; font-weight:700; font-size:24px; color:var(--ink); }
+  .fb-list { display:flex; flex-direction:column; gap:8px; }
+  .fb-item { border:1px solid var(--hairline); border-radius:14px; background:var(--surface-2); }
+  .fb-item summary { list-style:none; cursor:pointer; padding:11px 14px; display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; font-size:14px; }
+  .fb-item summary::-webkit-details-marker { display:none; }
+  .fb-item summary .sc { font-weight:700; font-variant-numeric:tabular-nums; }
+  .fb-item summary .meta { color:var(--muted); font-size:13px; }
+  .fb-item .q { color:var(--warn); background:var(--warn-bg); font-size:12px; font-weight:700; padding:2px 8px; border-radius:999px; }
+  .fb-body { padding:2px 14px 14px; }
+  .fb-body dl { margin-bottom:10px; grid-template-columns:minmax(140px,280px) 1fr; }
+  .fb-body dd { white-space:pre-wrap; }
+  .fb-vraag { border-left:3px solid var(--accent); padding:4px 12px; margin:6px 0 12px; white-space:pre-wrap; }
+
   /* detailpaneel */
   .scrim { position:fixed; inset:0; background:rgba(20,28,46,.45); opacity:0; pointer-events:none; transition:opacity .2s; z-index:50; }
   .scrim.on { opacity:1; pointer-events:auto; }
@@ -118,7 +136,7 @@
     <span class="spacer"></span>
     <a class="btn" href="/portaal">E-learnings bekijken</a>
     <a class="btn" href="/statistieken">Statistieken</a>
-    <button class="btn" id="csv" type="button">Exporteer (CSV)</button>
+    <button class="btn" id="csv" type="button">Exporteer inschrijvingen (CSV)</button>
     <a class="btn" href="/api/logout">Uitloggen</a>
   </header>
 
@@ -220,6 +238,7 @@
       '<div class="card" style="margin-bottom:16px"><h2>Herinneringsmail</h2><p class="sub">Een week voor elke opleiding krijgen de deelnemers automatisch een mail met de timetable: wie fysiek komt, met de locatie (Bodyworld, Putte) en praktische afspraken; wie online volgt, met de uitleg om via het portaal deel te nemen.</p>' +
         '<button class="btn" id="htest" type="button">Voorbeeld fysiek</button> <button class="btn" id="htest2" type="button">Voorbeeld online</button><div class="saved" id="hok"></div></div>' +
       '<div class="card" style="margin-bottom:16px" id="pqk"></div>' +
+      '<div class="card" style="margin-bottom:16px" id="fbk"></div>' +
       '<div class="card">' +
         '<div class="tools"><input type="search" id="q" placeholder="Zoek op naam, e-mail, RIZIV, onderneming…" value="' + esc(filter.q) + '">' +
         '<select id="fs"><option value="">Alle statussen</option>' + stOpts + "</select>" +
@@ -232,6 +251,7 @@
     $("fo").addEventListener("change", function (e) { filter.opleiding = e.target.value; table(); });
     table();
     pqkCard();
+    fbCard();
     function actie(naam, knop) {
       knop.disabled = true; $("bok").textContent = "Bezig…";
       fetch("/api/beheer", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ actie: naam }) })
@@ -285,6 +305,56 @@
     });
     Array.prototype.forEach.call($("pqk").querySelectorAll(".pqk-item"), function (b) {
       b.addEventListener("click", function () { copy(pqk(list[+b.getAttribute("data-i")]), b); });
+    });
+  }
+
+  // ---- Feedback e-learnings ----
+  var fbFilter = "";
+  function fbScore(f) { var v = (f.antwoorden || {})["Welke score op 10 geef je deze e-learning?"]; return v ? +v : null; }
+  function fbNaam(k) { return (data.elearnings[k] && data.elearnings[k].naam) || k; }
+  function fbCard() {
+    var alle = data.feedback || [];
+    var per = {};
+    alle.forEach(function (f) { (per[f.module] = per[f.module] || []).push(f); });
+    var sum = Object.keys(per).map(function (k) {
+      var sc = per[k].map(fbScore).filter(function (x) { return x != null; });
+      var gem = sc.length ? (sc.reduce(function (a, b) { return a + b; }, 0) / sc.length).toFixed(1).replace(".", ",") : "–";
+      var vragen = per[k].filter(function (f) { return f.vraag; }).length;
+      return '<div class="s"><b>' + esc(fbNaam(k)) + '</b><span class="big">' + gem + '</span><span> /10 gemiddeld · ' + per[k].length + ' antwoord' + (per[k].length === 1 ? "" : "en") + (vragen ? " · " + vragen + " met vraag" : "") + "</span></div>";
+    }).join("");
+    var list = alle.filter(function (f) { return !fbFilter || f.module === fbFilter; });
+    $("fbk").innerHTML =
+      '<div class="pqk-head"><div><h2>Feedback e-learnings</h2><p class="sub" style="margin-bottom:0">Wat cursisten invullen op het einde van een e-learning. Enkel bij een inhoudelijke vraag krijg je ook een mail.</p></div><span class="spacer"></span>' +
+      (Object.keys(per).length > 1 ? '<select id="fbf" class="btn"><option value="">Alle e-learnings</option>' + Object.keys(per).map(function (k) { return '<option value="' + esc(k) + '"' + (fbFilter === k ? " selected" : "") + ">" + esc(fbNaam(k)) + "</option>"; }).join("") + "</select>" : "") +
+      '<button class="btn" type="button" id="fbcsv"' + (list.length ? "" : " disabled") + '>Exporteer feedback (CSV)</button></div>' +
+      (alle.length ? '<div class="fb-sum" style="margin-top:14px">' + sum + '</div><div class="fb-list">' + list.map(function (f) {
+        var sc = fbScore(f), a = f.antwoorden || {};
+        return '<details class="fb-item"><summary><span class="sc">' + (sc != null ? sc + "/10" : "–") + '</span><span>' + esc(f.naam || "Anoniem") + '</span><span class="meta">' + esc(fbNaam(f.module)) + " · " + datum(f.ts) + (f.score != null ? " · toets " + f.score + "%" : "") + "</span>" + (f.vraag ? '<span class="q">Vraag</span>' : "") + "</summary>" +
+          '<div class="fb-body">' + (f.vraag ? '<div class="sec">Inhoudelijke vraag</div><div class="fb-vraag">' + esc(f.vraag) + "</div>" : "") +
+          "<dl>" + Object.keys(a).map(function (q) { return "<dt>" + esc(q) + "</dt><dd>" + esc(a[q]) + "</dd>"; }).join("") +
+          (f.email ? '<dt>E-mail</dt><dd><a href="mailto:' + esc(f.email) + '">' + esc(f.email) + "</a></dd>" : "") +
+          (f.account && f.account !== f.email ? "<dt>Account</dt><dd>" + esc(f.account) + "</dd>" : "") + "</dl>" +
+          '<button class="btn" type="button" data-fbdel="' + esc(f.id) + '">Verwijderen</button></div></details>';
+      }).join("") + "</div>" : '<p class="empty-small" style="margin-top:12px">Nog geen feedback ontvangen.</p>');
+    if ($("fbf")) $("fbf").addEventListener("change", function (e) { fbFilter = e.target.value; fbCard(); });
+    $("fbcsv").addEventListener("click", function () {
+      var vragen = [];
+      list.forEach(function (f) { Object.keys(f.antwoorden || {}).forEach(function (q) { if (vragen.indexOf(q) < 0) vragen.push(q); }); });
+      var cell = function (v) { v = v == null ? "" : String(v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+      var lines = [["Datum", "E-learning", "Naam", "E-mail", "Score eindtoets (%)"].concat(vragen, ["Inhoudelijke vraag"]).map(cell).join(";")];
+      list.forEach(function (f) { lines.push([new Date(f.ts).toLocaleDateString("nl-BE"), fbNaam(f.module), f.naam || "anoniem", f.email || "", f.score == null ? "" : f.score].concat(vragen.map(function (q) { return (f.antwoorden || {})[q] || ""; }), [f.vraag || ""]).map(cell).join(";")); });
+      var blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "colleo-feedback-" + new Date().toISOString().slice(0, 10) + ".csv"; a.click();
+    });
+    Array.prototype.forEach.call($("fbk").querySelectorAll("[data-fbdel]"), function (b) {
+      b.addEventListener("click", function () {
+        if (!confirm("Deze feedback definitief verwijderen?")) return;
+        b.disabled = true;
+        fetch("/api/beheer", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ actie: "feedbackverwijder", id: b.getAttribute("data-fbdel") }) })
+          .then(function (x) { return x.json(); })
+          .then(function (j) { if (!j.ok) throw 0; data.feedback = data.feedback.filter(function (f) { return f.id !== b.getAttribute("data-fbdel"); }); fbCard(); })
+          .catch(function () { b.disabled = false; alert("Verwijderen lukte niet."); });
+      });
     });
   }
 

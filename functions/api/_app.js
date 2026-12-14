@@ -62,6 +62,18 @@ const SCHEMA = [
     ts INTEGER NOT NULL,
     PRIMARY KEY (inschrijving_id, sessie)
   )`,
+  `CREATE TABLE IF NOT EXISTS feedback (
+    id TEXT PRIMARY KEY,
+    ts INTEGER NOT NULL,
+    module TEXT NOT NULL,
+    antwoorden TEXT NOT NULL,
+    naam TEXT,
+    email TEXT,
+    vraag TEXT,
+    score INTEGER,
+    account TEXT
+  )`,
+  `CREATE INDEX IF NOT EXISTS feedback_ts ON feedback(ts)`,
   `CREATE TABLE IF NOT EXISTS login_token (
     hash TEXT PRIMARY KEY,
     email TEXT NOT NULL,

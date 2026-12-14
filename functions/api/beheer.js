@@ -1,6 +1,7 @@
 // GET  /api/beheer            — alle inschrijvingen + totalen (enkel beheer)
 // POST /api/beheer {id, status?, opmerking?} — status of notitie aanpassen
 //   status "betaald" geeft toegang tot de gekozen e-learnings en mailt een inloglink; "geannuleerd" neemt de toegang weg.
+// POST /api/beheer {id, actie: "feedbackverwijder"} — één feedbackantwoord definitief verwijderen
 // POST /api/beheer {id, actie: "inloglink"} — maakt een inloglink (7 dagen geldig) om zelf door te sturen
 import { webinarLinks, geldigeLink } from "./_app.js";
 import { appDb, json, isAdmin, sameOrigin, clean, adminEmail, OPLEIDINGEN, ELEARNINGS, SESSIES, VORMEN, PRIJS, geefToegang, neemToegangWeg, maakInloglink } from "./_app.js";
@@ -17,7 +18,9 @@ export async function onRequestGet({ request, env }) {
   const { results } = await d.prepare(`SELECT * FROM inschrijving ORDER BY ts DESC LIMIT 5000`).all();
   const { results: toegang } = await d.prepare(`SELECT email, item, tot, inschrijving_id FROM toegang`).all();
   const links = await webinarLinks(d);
-  return json({ opleidingen: OPLEIDINGEN, elearnings: ELEARNINGS, sessies: SESSIES, vormen: VORMEN, prijzen: PRIJS, statussen: STATUSSEN, inschrijvingen: results || [], toegang: toegang || [], webinarlinks: links, mail: mailKlaar(env), mollie: mollieKlaar(env), billit: billitKlaar(env), overschrijving: overschrijvingKlaar(env) });
+  const { results: fb } = await d.prepare(`SELECT * FROM feedback ORDER BY ts DESC LIMIT 2000`).all();
+  const feedback = (fb || []).map((r) => { let a = {}; try { a = JSON.parse(r.antwoorden); } catch {} return { ...r, antwoorden: a }; });
+  return json({ opleidingen: OPLEIDINGEN, elearnings: ELEARNINGS, sessies: SESSIES, vormen: VORMEN, prijzen: PRIJS, statussen: STATUSSEN, inschrijvingen: results || [], toegang: toegang || [], feedback, webinarlinks: links, mail: mailKlaar(env), mollie: mollieKlaar(env), billit: billitKlaar(env), overschrijving: overschrijvingKlaar(env) });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -27,6 +30,10 @@ export async function onRequestPost({ request, env }) {
   if (!d) return json({ error: "no_db" }, 503);
   let b = {};
   try { b = await request.json(); } catch { return json({ error: "body" }, 400); }
+  if (b.actie === "feedbackverwijder") {
+    await d.prepare(`DELETE FROM feedback WHERE id = ?`).bind(String(b.id || "")).run();
+    return json({ ok: true });
+  }
   if (b.actie === "testmail") {
     const to = adminEmail(env);
     if (!mailKlaar(env)) return json({ ok: false, reden: "De mailinstellingen (SMTP_HOST, SMTP_USER, SMTP_PASS) zijn niet volledig." });
