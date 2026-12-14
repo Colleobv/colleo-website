@@ -11,7 +11,7 @@ const EINDE_GROEP_2026 = eindeJaar(2026);
 
 const COOKIE = "colleo_gate";
 const ELEARN_COOKIE = "colleo_elearn";
-const ELEARNING = [/^\/elearning-pijn(\.html)?\/?$/];
+const ELEARNING = [/^\/elearning-pijn(\.html)?\/?$/, /^\/elearning-voeding(\.html)?\/?$/];
 const MAX_AGE = 60 * 60 * 24 * 30; // 30 dagen ingelogd blijven
 const PUBLIC = [
   /^\/img\//,
@@ -70,7 +70,8 @@ const TEXT = {
 };
 
 function loginPage(next, message, status, realm = "site") {
-  const t = TEXT[realm];
+  let t = TEXT[realm];
+  if (realm === "elearning" && /^\/elearning-voeding/.test(next)) t = { ...t, title: "Colleo — E-learning Voeding", h1: "E-learning Voeding" };
   const html = `<!doctype html>
 <html lang="nl">
 <head>
