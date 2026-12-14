@@ -27,6 +27,7 @@ const PUBLIC = [
   /^\/api\/(login|login-link|auth|logout|data|wachtwoord)$/,
   /^\/sync\.js$/,
   /^\/koop\.js$/,
+  /^\/fragment\.js$/,
   // Pro-Q-Kine-handleidingen: ook voor losse kopers bereikbaar
   /^\/handleiding-[a-z-]+(\.html)?\/?$/,
   /^\/handleidingen\//,
