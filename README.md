@@ -49,7 +49,7 @@ Tips:
 
 ## Aanbod, keuzes en cursistenaccounts
 
-- **Aanbod en prijzen** staan op één plek: `functions/api/_app.js` (`PRIJS`, `ELEARNINGS`, `SESSIES`, `OPLEIDINGSJAAR`). Jaartraject €850, losse e-learning €150, avondopleiding €195.
+- **Aanbod en prijzen** staan op één plek: `functions/api/_app.js` (`PRIJS`, `ELEARNINGS`, `SESSIES`, `OPLEIDINGSJAAR`). Jaartraject €850, losse e-learning €95, avondopleiding €195.
 - **Jaartraject:** bij inschrijving kiest de deelnemer e-learnings (samen max. 24 punten tellen mee) en live opleidingen (fysiek of webinar), samen minstens 40 punten. De server controleert dat. Alle live opleidingen mag hij meevolgen; de keuze dient voor planning en toegang.
 - **Losse aankoop:** knop op de e-learningpagina en per opleiding op de pagina's Jaarprogramma en Avondopleidingen (`koop.js`). De knoppen voor de avondopleidingen staan voorlopig uit.
 - **Toegang:** zodra een inschrijving in het beheer op "Betaald" komt, krijgt de cursist toegang tot zijn e-learnings (tabel `toegang`): jaartraject tot 31/12 van het opleidingsjaar, losse e-learning tot 31/12 van het jaar van aankoop. "Geannuleerd" neemt de toegang weer weg. Later doet de Mollie-betaling dit automatisch.
