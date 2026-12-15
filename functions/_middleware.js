@@ -3,7 +3,7 @@
 // ELEARNING_PASSWORD = apart wachtwoord voor deelnemers: geeft enkel toegang tot de e-learning(s) in ELEARNING.
 // Wie het sitewachtwoord heeft, kan ook de e-learning openen.
 
-import { appDb, currentUser, heeftToegang, isAdmin, cursistInfo, ELEARNINGS, eindeJaar } from "./api/_app.js";
+import { appDb, currentUser, heeftToegang, isAdmin, cursistInfo, ELEARNINGS, SESSIES, OPLEIDINGEN, OPLEIDINGSJAAR, webinarLinks, eindeJaar } from "./api/_app.js";
 
 // Groep 2026 (Voki Doki): het gedeelde e-learningwachtwoord werkt tot en met 31 december 2026 (23u59, Brusselse tijd).
 // Daarna kan de e-learning enkel nog met een Colleo-account dat toegang heeft (gekocht of gekozen in het jaartraject).
@@ -38,6 +38,9 @@ const CURSIST = /^\/(portaal|profiel|les|wachtwoord)(\.html)?\/?$/;
 const MODULES = Object.fromEntries(Object.entries(ELEARNINGS).map(([k, e]) => [k, new RegExp("^" + e.pad + "(\\.html)?\\/?$")]));
 const moduleVan = (path) => Object.keys(MODULES).find((k) => MODULES[k].test(path));
 const DEMO = /^\/demo(\.html)?\/?$/;
+// Voorbeeldcursist voor het team: het echte portaal als cursist met het volledige jaarprogramma; niets wordt bewaard.
+const VOORBEELD = /^\/voorbeeld(\.html)?\/?$/;
+const VB_COOKIE = "colleo_voorbeeld";
 
 async function token(password, salt = "colleo-gate-v1") {
   const enc = new TextEncoder();
@@ -176,6 +179,16 @@ async function gate(request, password, elearnPassword, next, env) {
   const user = await currentUser(request, env);
   const item = moduleVan(path);
   if (DEMO.test(path)) return demo(request, env);
+  if (VOORBEELD.test(path)) {
+    if (!(await isAdmin(request, env))) return new Response(null, { status: 303, headers: { Location: "/login?next=/voorbeeld" } });
+    const stop = url.searchParams.has("stop");
+    const h = new Headers({ Location: stop ? "/beheer" : "/portaal", "Cache-Control": "no-store" });
+    h.append("Set-Cookie", `${VB_COOKIE}=${stop ? "" : "1"}; Path=/; HttpOnly; Secure; SameSite=Lax${stop ? "; Max-Age=0" : ""}`);
+    return new Response(null, { status: 303, headers: h });
+  }
+  if ((CURSIST.test(path) || item) && (request.headers.get("Cookie") || "").includes(VB_COOKIE + "=1") && (await isAdmin(request, env))) {
+    return metCursist(await next(), await voorbeeldInfo(env), true);
+  }
   if (CURSIST.test(path) || item) {
     const d = user ? await appDb(env) : null;
     if (user && d && (!item || (await heeftToegang(d, user, item)))) return metCursist(await next(), await cursistInfo(d, user));
@@ -215,15 +228,37 @@ function metTeamVoorbeeld(res) {
 
 // Zet de gegevens van de ingelogde cursist bovenaan de pagina; /sync.js zet ze klaar voor de pagina
 // en bewaart elke wijziging in de voortgang op de server.
-function metCursist(res, info) {
+function metCursist(res, info, voorbeeld) {
   const data = JSON.stringify(info).replace(/</g, "\\u003c");
   const out = new HTMLRewriter().on("head", {
-    element(el) { el.prepend(`<script>window.__COLLEO=${data};</script><script src="/sync.js"></script>`, { html: true }); },
+    element(el) { el.prepend(`<script>window.__COLLEO=${data};${voorbeeld ? "window.__COLLEO_VOORBEELD=true;" : ""}</script><script src="/sync.js"></script>`, { html: true }); },
   }).transform(res);
   const r = new Response(out.body, out);
   r.headers.set("Cache-Control", "no-store");
   r.headers.set("X-Robots-Tag", "noindex, nofollow");
   return r;
+}
+
+// Voorbeeldcursist: jaarprogramma met alle e-learnings en een mix van fysiek en online; echte webinarlinks.
+async function voorbeeldInfo(env) {
+  const d = await appDb(env);
+  const links = d ? await webinarLinks(d).catch(() => ({})) : {};
+  const sessies = {};
+  for (const nr of Object.keys(SESSIES)) sessies[nr] = SESSIES[nr].enkelOnline || nr === "2" ? "online" : "fysiek";
+  const tot = eindeJaar(OPLEIDINGSJAAR);
+  return {
+    email: "voorbeeld@colleo.be",
+    naam: "An Peeters",
+    riziv: "51234567527",
+    jaartraject: true,
+    keuze: { elearnings: Object.keys(ELEARNINGS), sessies, punten: 40 },
+    opleidingen: [],
+    webinars: links,
+    toegang: Object.entries(ELEARNINGS).map(([item, e]) => ({ item, tot, ...e })),
+    aankopen: [{ opleiding: "jaartraject", naam: OPLEIDINGEN.jaartraject?.naam || "Jaarprogramma", status: "betaald" }],
+    data: {},
+    wachtwoord: true,
+  };
 }
 
 // Demo van het portaal: voorbeeldgegevens, niets aanklikbaar, niets bewaard.
