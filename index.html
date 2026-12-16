@@ -1883,7 +1883,8 @@ function InschrijfModal({
     placeholder: "5-12345-67-527",
     inputMode: "numeric",
     hint: "11 cijfers, staat op je RIZIV-erkenning."
-  }), F("telefoon", "Gsm (optioneel)", {
+  }), F("telefoon", "Gsm-nummer", {
+    required: true,
     type: "tel",
     placeholder: "0470 12 34 56",
     autoComplete: "tel"
