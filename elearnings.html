@@ -645,7 +645,7 @@ window.ELEARNINGS = [
       '<div class="el-top"><span class="el-badge">Binnenkort te koop</span></div>' +
       '<h3>' + esc(e.titel) + '</h3><p>' + esc(e.desc) + '</p>' +
       '<div class="el-foot"><span class="el-meta">' + icon('clock', 16) + ' ' + esc(e.tijd) + '</span>' +
-      '<span class="el-price">' + euro(e.prijs) + '<small>geen btw</small></span></div>' +
+      '<span class="el-price">' + euro(e.prijs) + '<small><span data-btw="excl. btw">geen btw</span></small></span></div>' +
       '<span class="el-more">Meer info ' + icon('arrow', 16) + '</span></a>';
   }).join('');
   const nav = document.getElementById('nav');

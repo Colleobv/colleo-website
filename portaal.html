@@ -802,6 +802,10 @@ body.los .ptl-card,body.los .plan-card:not(#keuzeCard),body.los .dash-grid,body.
           <summary><span class="plan-d">Vóór eind maart</span><span class="plan-t">Verbetertraject invullen</span><span class="by self">Zelf</span><span class="plan-chev" aria-hidden="true"></span></summary>
           <div class="plan-more"><p>Doe je zelf, in het voorjaar. Kies één punt waarop je je praktijk wil verbeteren en noteer het in je Pro-Q-Kine-portfolio (Evaluaties → Verbetertraject). Een uitgebreide uitleg is niet nodig; in de handleiding vind je een voorbeeld.</p><div class="plan-foot"><a class="plan-guide" href="handleiding-verbetertraject.html">Bekijk de handleiding &rarr;</a><span class="plan-track"></span></div></div>
         </details>
+        <details class="plan-row" data-crit="pr_vrij">
+          <summary><span class="plan-d">9 maart</span><span class="plan-t">Peer review vrij thema</span><span class="by col">Colleo</span><span class="plan-chev" aria-hidden="true"></span></summary>
+          <div class="plan-more"><p>Hiervoor zorgt Colleo: online peer review met een vrij thema. Achteraf vul je zelf de cursusevaluatie in, net zoals bij een opleiding.</p><div class="plan-foot"><a class="plan-guide" href="handleiding-cursusevaluatie.html">Bekijk de handleiding &rarr;</a><span class="plan-track"></span></div></div>
+        </details>
         <details class="plan-row" data-crit="navorming">
           <summary><span class="plan-d">Doorheen het jaar</span><span class="plan-t">5 opleidingen (40 NE)</span><span class="by col">Colleo</span><span class="plan-chev" aria-hidden="true"></span></summary>
           <div class="plan-more"><p>Hiervoor zorgt Colleo: 5 geaccrediteerde opleidingen van elk 8 NE, samen 40 NE. Je kiest zelf of je ze live of als e-learning volgt. Na elke opleiding vul je zelf de cursusevaluatie in via je portfolio: pas dan worden de punten toegekend.</p><div class="plan-foot"><a class="plan-guide" href="handleiding-cursusevaluatie.html">Bekijk de handleiding &rarr;</a><span class="plan-track"></span></div></div>
@@ -813,10 +817,6 @@ body.los .ptl-card,body.los .plan-card:not(#keuzeCard),body.los .dash-grid,body.
         <details class="plan-row" data-crit="pr_vast">
           <summary><span class="plan-d">23 november</span><span class="plan-t">Peer review vast thema</span><span class="by col">Colleo</span><span class="plan-chev" aria-hidden="true"></span></summary>
           <div class="plan-more"><p>Hiervoor zorgt Colleo: online peer review met het door Pro-Q-Kine vastgelegde jaarthema. Achteraf vul je zelf de cursusevaluatie in, net zoals bij een opleiding.</p><div class="plan-foot"><a class="plan-guide" href="handleiding-cursusevaluatie.html">Bekijk de handleiding &rarr;</a><span class="plan-track"></span></div></div>
-        </details>
-        <details class="plan-row" data-crit="pr_vrij">
-          <summary><span class="plan-d">7 december</span><span class="plan-t">Peer review vrij thema</span><span class="by col">Colleo</span><span class="plan-chev" aria-hidden="true"></span></summary>
-          <div class="plan-more"><p>Hiervoor zorgt Colleo: online peer review met een vrij thema. Achteraf vul je zelf de cursusevaluatie in, net zoals bij een opleiding.</p><div class="plan-foot"><a class="plan-guide" href="handleiding-cursusevaluatie.html">Bekijk de handleiding &rarr;</a><span class="plan-track"></span></div></div>
         </details>
       </div>
       <div class="plan-col alt">
@@ -886,7 +886,7 @@ window.Colleo = (function () {
 
   // ── curriculum: 5 avondsessies, elk 8 punten = 40 punten (jaarplan 2027) ──
   const curriculum = [
-    { id: 1, topic: "Manuele Therapie Refresher: Cx en Tx", ne: 8, date: "di 9 mrt 2027", dur: "19u – 22u", format: "Fysiek of live online",
+    { id: 1, topic: "Manuele Therapie Refresher: Cx en Tx", ne: 8, date: "di 13 apr 2027", dur: "19u – 22u", format: "Fysiek of live online",
       desc: "Veilig en precies manipuleren van de cervicale en thoracale wervelzuil, van screening tot techniek.",
       lessons: ["Rode vlaggen & veiligheid", "3D-onderzoek: upslope en downslope", "7 kerntechnieken Cx en Tx"],
       materials: ["Slides — MT Refresher Cx/Tx (PDF)", "Techniekenhandout (PDF)", "Red flags checklist (PDF)"],
@@ -913,15 +913,10 @@ window.Colleo = (function () {
         { q: "Wat is een goed criterium om de belasting op te drijven?", a: ["Klachten blijven aanvaardbaar en herstellen binnen 24 uur", "De patiënt heeft geen tijd meer", "Na exact één week"], correct: 0 },
         { q: "Welke regio's komen in deze opleiding aan bod?", a: ["Heup, knie en enkel", "Enkel de schouder", "Enkel de nek"], correct: 0 },
       ] },
-    { id: 4, topic: "Manuele Therapie Refresher: Lx en extremiteiten", ne: 8, date: "di 21 sep 2027", dur: "19u – 22u", format: "Fysiek of live online",
-      desc: "Onderzoek en manipulatie van de lage rug, het bekken en de extremiteiten.",
-      lessons: ["Rode vlaggen rug, bekken & extremiteiten", "Klinisch onderzoek & SIG-cluster", "12 kerntechnieken"],
-      materials: ["Slides — MT Refresher Lx & extremiteiten (PDF)", "Techniekenhandout (PDF)", "Oefenschema (PDF)"],
-      quiz: [
-        { q: "Wat is essentieel bij lage-rugklachten?", a: ["Onderscheid maken tussen specifieke en aspecifieke klachten", "Altijd beeldvorming aanvragen", "Steeds bedrust adviseren"], correct: 0 },
-        { q: "Manuele therapie werkt het best:", a: ["Als losstaande passieve behandeling", "Gecombineerd met actieve oefentherapie", "Enkel bij acute fase"], correct: 1 },
-        { q: "Welke regio's komen in deze sessie aan bod?", a: ["Enkel de nek", "Lumbale wervelzuil en extremiteiten", "Enkel de schouder"], correct: 1 },
-      ] },
+    { id: 4, topic: "TMJ & kaakproblemen", ne: 8, date: "di 21 sep 2027", dur: "19u – 22u", format: "Fysiek of live online",
+      desc: "Klachten van het kaakgewricht en de kauwspieren herkennen, onderzoeken en behandelen, ook in samenhang met nekpijn en hoofdpijn.",
+      lessons: ["Anatomie, biomechanica & rode vlaggen van het kaakgewricht", "Klinisch onderzoek en indeling van kaakklachten", "Behandeling: manuele technieken, oefentherapie & educatie"],
+      materials: [], quiz: [] },
     { id: 5, topic: "Organisatie van de praktijk – boekhouding", ne: 8, date: "di 9 nov 2027", dur: "19u – 22u", format: "Enkel live online (webinar)",
       desc: "Je kinesitherapiepraktijk organiseren binnen een patiëntgericht en geïntegreerd zorgmodel, met multidisciplinaire samenwerking en kwaliteitszorg als rode draad.",
       lessons: ["Onderbouwing en geïntegreerde zorgmodellen", "Zorgprocessen, zorgtrajecten en interprofessionele samenwerking", "Teamorganisatie, kwaliteitszorg en casussen"],
@@ -947,8 +942,8 @@ window.Colleo = (function () {
       help: "Doe je zelf, vanaf 1 november. Je kijkt terug op het verbetertraject dat je in het voorjaar invulde (Evaluaties → Evaluatie van het verbetertraject). Ook als je je doel niet haalde, vul je de evaluatie gewoon in." },
     { id: "pr_vast", label: "Peer review — vastgelegd thema", when: "23 november", type: "check", by: "colleo", guide: { href: "handleiding-cursusevaluatie.html", label: "Handleiding: cursusevaluatie invullen" },
       help: "Hiervoor zorgt Colleo: online peer review met het door Pro-Q-Kine vastgelegde jaarthema op 23 november. Achteraf vul je zelf de cursusevaluatie in, net zoals bij een avondsessie." },
-    { id: "pr_vrij", label: "Peer review — vrij thema", when: "7 december", type: "check", by: "colleo", guide: { href: "handleiding-cursusevaluatie.html", label: "Handleiding: cursusevaluatie invullen" },
-      help: "Hiervoor zorgt Colleo: online peer review met een vrij thema op 7 december. Achteraf vul je zelf de cursusevaluatie in, net zoals bij een avondsessie." },
+    { id: "pr_vrij", label: "Peer review — vrij thema", when: "9 maart", type: "check", by: "colleo", guide: { href: "handleiding-cursusevaluatie.html", label: "Handleiding: cursusevaluatie invullen" },
+      help: "Hiervoor zorgt Colleo: online peer review met een vrij thema op 9 maart. Achteraf vul je zelf de cursusevaluatie in, net zoals bij een avondsessie." },
   ];
 
   // ── periodecriteria: éénmalig per periode 2025–2027 (ten laatste 31 dec 2027) ──

@@ -33,7 +33,8 @@ export function maakMededeling() {
 const fmtIban = (v) => String(v || "").replace(/\s+/g, "").toUpperCase().replace(/(.{4})/g, "$1 ").trim();
 const euroTekst = (cent) => "€ " + (cent / 100).toFixed(2).replace(".", ",");
 
-// Colleo valt onder de vrijstellingsregeling voor kleine ondernemingen: 0% btw met deze vermelding.
+// Zolang Colleo onder de vrijstellingsregeling voor kleine ondernemingen valt: 0% btw met deze vermelding.
+// Is de inschrijving met btw gemaakt (kolom btw, zie BTW in _app.js), dan komt er 21% btw op de factuur en vervalt deze vermelding.
 const VERMELDING = "Bijzondere vrijstellingsregeling kleine ondernemingen (art. 56bis WBTW). Btw niet van toepassing.";
 
 // ---- Mollie ----
@@ -117,6 +118,7 @@ export function factuurBody(row, env = {}) {
   const land = LAND[String(row.land || "").trim().toLowerCase()] || "BE";
   const kbo = digits(row.ondernemingsnr);
   const overschr = row.betaalwijze === "overschrijving";
+  const btw = Number(row.btw) || 0; // btw-percentage bij inschrijving vastgelegd (0 = vrijstellingsregeling)
   const betaalTekst = overschr
     ? ` Te betalen binnen ${BETAALTERMIJN} dagen op ${fmtIban(env.COLLEO_IBAN)} (Colleo BV) met mededeling ${row.mededeling}.`
     : " Betaald online via Mollie" + (row.mollie_id ? ` (${row.mollie_id})` : "") + ".";
@@ -128,7 +130,7 @@ export function factuurBody(row, env = {}) {
     ...(overschr && row.mededeling ? { PaymentReference: row.mededeling } : {}),
     Reference: row.id.slice(0, 8),
     OrderTitle: OPLEIDINGEN[row.opleiding]?.naam || row.opleiding,
-    Comments: (env.BILLIT_VERMELDING || VERMELDING) + betaalTekst,
+    Comments: btw ? betaalTekst.trim() : (env.BILLIT_VERMELDING || VERMELDING) + betaalTekst,
     Customer: {
       Name: naam,
       PartyType: "Customer",
@@ -139,10 +141,10 @@ export function factuurBody(row, env = {}) {
     },
     OrderLines: [{
       Quantity: 1,
-      UnitPriceExcl: row.bedrag / 100,
+      UnitPriceExcl: btw ? Math.round(row.bedrag * 100 / (100 + btw)) / 100 : row.bedrag / 100,
       Description: OPLEIDINGEN[row.opleiding]?.naam || row.opleiding,
       DescriptionExtended: `Deelnemer: ${row.voornaam} ${row.achternaam}${row.riziv ? " · RIZIV " + row.riziv : ""}`,
-      VATPercentage: 0,
+      VATPercentage: btw,
     }],
   };
 }

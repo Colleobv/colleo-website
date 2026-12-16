@@ -64,3 +64,26 @@
   // Pagina's die met React opgebouwd worden (zoals de homepagina) tekenen het menu later.
   new MutationObserver(run).observe(document.body, { childList: true, subtree: true });
 })();
+
+/* Btw-vermelding. Colleo valt onder de vrijstellingsregeling kleine ondernemingen (art. 56bis) tot de omzet €25.000 haalt;
+   daarna zijn alle prijzen exclusief 21% btw. De server beslist (/api/betaalopties → btw.plichtig).
+   Gebruik: <span data-btw="excl. btw">geen btw</span> — de inhoud geldt zonder btw, data-btw zodra Colleo btw-plichtig is. */
+(function () {
+  var plichtig = false;
+  function apply(root) {
+    if (!plichtig) return;
+    (root || document).querySelectorAll('[data-btw]').forEach(function (el) {
+      var t = el.getAttribute('data-btw');
+      if (el.textContent !== t) el.textContent = t;
+    });
+  }
+  window.COLLEO_BTW = fetch('/api/betaalopties').then(function (r) { return r.json(); })
+    .then(function (o) { return (o && o.btw) || { plichtig: false, tarief: 21 }; })
+    .catch(function () { return { plichtig: false, tarief: 21 }; });
+  window.COLLEO_BTW.then(function (b) {
+    plichtig = !!b.plichtig;
+    if (!plichtig) return;
+    apply();
+    new MutationObserver(function () { apply(); }).observe(document.body, { childList: true, subtree: true });
+  });
+})();

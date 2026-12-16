@@ -82,7 +82,7 @@ const SCHEMA = [
   )`,
 ];
 // Kolommen die later bijkwamen (ALTER faalt als de kolom al bestaat; dat is ok).
-const MIGRATIES = [`ALTER TABLE inschrijving ADD COLUMN keuze TEXT`, `ALTER TABLE inschrijving ADD COLUMN betaalwijze TEXT`, `ALTER TABLE inschrijving ADD COLUMN mededeling TEXT`];
+const MIGRATIES = [`ALTER TABLE inschrijving ADD COLUMN keuze TEXT`, `ALTER TABLE inschrijving ADD COLUMN betaalwijze TEXT`, `ALTER TABLE inschrijving ADD COLUMN mededeling TEXT`, `ALTER TABLE inschrijving ADD COLUMN btw INTEGER`];
 
 let ready = false;
 export async function appDb(env) {
@@ -110,7 +110,27 @@ export function json(data, status = 200, extra = {}) {
 export const OPLEIDINGSJAAR = 2027;
 export const NODIG_NE = 40;        // Pro-Q-Kine: navormingseenheden per jaar
 export const MAX_ELEARNING_NE = 24; // Pro-Q-Kine: maximum via e-learning per jaar
-export const PRIJS = { jaartraject: 850, elearning: 95, sessie: 195 };
+export const PRIJS = { jaartraject: 850, elearning: 95, sessie: 250 };
+
+// ---- Btw ----
+// Colleo valt onder de vrijstellingsregeling kleine ondernemingen (art. 56bis WBTW) tot de omzet €25.000 haalt.
+// Vanaf dan zijn alle prijzen hierboven exclusief btw en komt er automatisch 21% btw bij (bv. €850 + 21% = €1.028,50).
+// De omzet = som van alle betaalde inschrijvingen (exclusief btw). Manueel forceren kan met de variabele
+// BTW_PLICHTIG in Cloudflare: "ja" (altijd btw) of "nee" (nooit btw). Leeg = automatisch volgens de omzet.
+export const BTW = { tarief: 21, drempel: 25000 };
+export async function btwStatus(env, d) {
+  const uit = { tarief: BTW.tarief, drempel: BTW.drempel };
+  const v = String(env.BTW_PLICHTIG || "").trim().toLowerCase();
+  if (["ja", "1", "true"].includes(v)) return { ...uit, plichtig: true };
+  if (["nee", "0", "false"].includes(v)) return { ...uit, plichtig: false };
+  if (!d) return { ...uit, plichtig: false };
+  try {
+    const r = await d.prepare(`SELECT COALESCE(SUM(CASE WHEN COALESCE(btw, 0) > 0 THEN bedrag * 100.0 / (100 + btw) ELSE bedrag END), 0) AS omzet FROM inschrijving WHERE status = 'betaald'`).first();
+    return { ...uit, plichtig: Number(r?.omzet || 0) >= BTW.drempel * 100 };
+  } catch { return { ...uit, plichtig: false }; }
+}
+// Te betalen bedrag in cent, met btw erbij als Colleo btw-plichtig is.
+export const bedragMetBtw = (prijs, st) => Math.round(prijs * 100 * (st?.plichtig ? (100 + st.tarief) / 100 : 1));
 
 export const ELEARNINGS = {
   finance: { naam: "Organisatie van de praktijk – personal finance", ne: 10, pad: "/elearning-finance" },
@@ -119,10 +139,10 @@ export const ELEARNINGS = {
 };
 // Per opleiding later aan te vullen: slides: "https://…" (link naar de slides, verschijnt dan in het portaal).
 export const SESSIES = {
-  1: { naam: "Manuele Therapie Refresher: Cx en Tx", datum: "di 9 maart 2027", dag: "2027-03-09", ne: 8 },
+  1: { naam: "Manuele Therapie Refresher: Cx en Tx", datum: "di 13 april 2027", dag: "2027-04-13", ne: 8 },
   2: { naam: "BPPV, duizeligheid & Ucx-hoofdpijn", datum: "di 11 mei 2027", dag: "2027-05-11", ne: 8 },
   3: { naam: "Oefentherapie onderste lidmaat", datum: "di 8 juni 2027", dag: "2027-06-08", ne: 8 },
-  4: { naam: "Manuele Therapie Refresher: Lx en extremiteiten", datum: "di 21 september 2027", dag: "2027-09-21", ne: 8 },
+  4: { naam: "TMJ & kaakproblemen", datum: "di 21 september 2027", dag: "2027-09-21", ne: 8 },
   5: { naam: "Organisatie van de praktijk – boekhouding", datum: "di 9 november 2027", dag: "2027-11-09", ne: 8, enkelOnline: true },
 };
 // Locatie van de fysieke opleidingen.

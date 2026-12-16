@@ -49,7 +49,8 @@ Tips:
 
 ## Aanbod, keuzes en cursistenaccounts
 
-- **Aanbod en prijzen** staan op één plek: `functions/api/_app.js` (`PRIJS`, `ELEARNINGS`, `SESSIES`, `OPLEIDINGSJAAR`). Jaartraject €850, losse e-learning €95, avondopleiding €195.
+- **Aanbod en prijzen** staan op één plek: `functions/api/_app.js` (`PRIJS`, `ELEARNINGS`, `SESSIES`, `OPLEIDINGSJAAR`). Jaartraject €850, losse e-learning €95, avondopleiding €250.
+- **Btw**: zolang de betaalde omzet onder €25.000 blijft, geldt de vrijstellingsregeling (art. 56bis, geen btw). Vanaf €25.000 komt er automatisch 21% btw bij alle prijzen (die gelden dan exclusief btw; bv. €850 + 21% = €1.028,50), op de site, bij de betaling en op de Billit-factuur. Forceren kan met de variabele `BTW_PLICHTIG` in Cloudflare (`ja` of `nee`; leeg = automatisch). Zie `BTW` in `functions/api/_app.js`.
 - **Jaartraject:** bij inschrijving kiest de deelnemer e-learnings (samen max. 24 punten tellen mee) en live opleidingen (fysiek of webinar), samen minstens 40 punten. De server controleert dat. Alle live opleidingen mag hij meevolgen; de keuze dient voor planning en toegang.
 - **Losse aankoop:** knop op de e-learningpagina en per opleiding op de pagina's Jaarprogramma en Avondopleidingen (`koop.js`). De knoppen voor de avondopleidingen staan voorlopig uit.
 - **Toegang:** zodra een inschrijving in het beheer op "Betaald" komt, krijgt de cursist toegang tot zijn e-learnings (tabel `toegang`): jaartraject tot 31/12 van het opleidingsjaar, losse e-learning tot 31/12 van het jaar van aankoop. "Geannuleerd" neemt de toegang weer weg. Later doet de Mollie-betaling dit automatisch.

@@ -1,6 +1,6 @@
 // POST /api/inschrijving — slaat een inschrijving op (JSON of formulier).
 import { mollieKlaar, maakBetaling, overschrijvingKlaar, startOverschrijving } from "./_betaling.js";
-import { appDb, json, OPLEIDINGEN, SESSIES, checkKeuze, VORMEN, sameOrigin, clean, digits, validEmail, validKbo, fmtKbo, fmtRiziv } from "./_app.js";
+import { appDb, json, OPLEIDINGEN, SESSIES, checkKeuze, VORMEN, sameOrigin, clean, digits, validEmail, validKbo, fmtKbo, fmtRiziv, btwStatus, bedragMetBtw } from "./_app.js";
 
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ error: "origin" }, 403);
@@ -64,13 +64,14 @@ export async function onRequestPost({ request, env }) {
   if (!d) return json({ error: "no_db" }, 503);
 
   const id = crypto.randomUUID();
+  const btw = await btwStatus(env, d); // boven de drempel van €25.000 komt er 21% btw bij
   await d.prepare(
-    `INSERT INTO inschrijving (id, ts, opleiding, voornaam, achternaam, email, telefoon, riziv, factuur_type, bedrijf, ondernemingsnr, straat, postcode, gemeente, land, bedrag, status, keuze)
-     VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,'nieuw',?17)`
+    `INSERT INTO inschrijving (id, ts, opleiding, voornaam, achternaam, email, telefoon, riziv, factuur_type, bedrijf, ondernemingsnr, straat, postcode, gemeente, land, bedrag, status, keuze, btw)
+     VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,'nieuw',?17,?18)`
   ).bind(
     id, Date.now(), opleiding, r.voornaam, r.achternaam, r.email, r.telefoon || null, fmtRiziv(r.riziv), r.factuur_type,
     r.bedrijf || null, r.ondernemingsnr ? fmtKbo(r.ondernemingsnr) : null, r.straat, r.postcode, r.gemeente, r.land,
-    product.prijs * 100, keuze ? JSON.stringify(keuze) : null
+    bedragMetBtw(product.prijs, btw), keuze ? JSON.stringify(keuze) : null, btw.plichtig ? btw.tarief : 0
   ).run();
 
   // Betaalwijze: online (Mollie, Bancontact) of overschrijving. Is geen van beide ingesteld, dan volgt de betaling
