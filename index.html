@@ -458,6 +458,10 @@ a.prog-row:hover .more { text-decoration: underline; }
 .kz-tel.ok { background: #e8f8f3; color: #0f5e50; }
 .form-privacy { font-size: 0.82rem; color: var(--muted, #6b7280); margin-top: 12px; line-height: 1.5; }
 .form-privacy a { text-decoration: underline; }
+.form-note { font-size: 0.85rem; line-height: 1.5; color: var(--muted, #6b7280); background: rgba(0,0,0,0.03); border-radius: 10px; padding: 12px 14px; margin-top: 16px; }
+.form-note p { margin: 0; }
+.form-note p + p { margin-top: 8px; }
+.form-note strong { color: var(--ink, #1f2937); }
 </style>
 </head>
 <body>
@@ -1987,6 +1991,8 @@ function InschrijfModal({
     className: "field-hint",
     style: { marginTop: 8 }
   }, bw === "online" ? "Je betaalt meteen veilig met Bancontact. Je krijgt direct toegang tot je portaal." : "Je krijgt de factuur en de betaalgegevens per e-mail. Zodra je betaling binnen is, krijg je toegang tot je portaal.")) : null, React.createElement("div", {
+    className: "form-note"
+  }, React.createElement("p", null, React.createElement("strong", null, "Inschrijven kan tot de start van de eerste opleiding."), " Daarna sluiten de inschrijvingen voor dit opleidingsjaar."), React.createElement("p", null, React.createElement("strong", null, "Maximaal 24 deelnemers per groep."), " We houden onze fysieke opleidingen bewust klein, zodat er voor iedereen tijd is voor vragen, praktijk en persoonlijke feedback."), React.createElement("p", null, React.createElement("strong", null, "Volzet? Dan maken we een extra groep."), " Is de eerste groep vol, dan openen we een tweede groep met hetzelfde onderwerp en dezelfde inhoud. Wie daarna inschrijft, plaatsen we automatisch in die nieuwe groep: je hoeft zelf niets te doen. We vullen de groepen aan in volgorde van inschrijving, en je krijgt tijdig bericht met de datum en locatie van jouw groep.")), React.createElement("div", {
     className: "summary"
   }, React.createElement("span", {
     className: "k"
