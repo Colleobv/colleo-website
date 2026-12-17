@@ -477,7 +477,7 @@ window.ELEARNINGS = [
     id: "finance",
     titel: "Organisatie van de praktijk – personal finance",
     desc: "Van eenmanszaak of BV tot je eigen beleggingsportefeuille: de financiële basis die je als kinesitherapeut nodig hebt, helder uitgelegd en meteen toepasbaar.",
-    tijd: "5 uur", punten: 10, prijs: "95", module: "elearning-finance.html",
+    tijd: "5 uur", punten: 8, prijs: "95", module: "elearning-finance.html",
     img:"",
     lede: "Een praktische cursus over je financiële gezondheid als kinesitherapeut. Je vergelijkt eenmanszaak en BV, ontdekt hoe je loon, dividend en pensioenopbouw (VAPZ, POZ, IPT) slim combineert en hoe je via je vennootschap investeert. Daarna bouw je stap voor stap de beleggingspiramide op: van noodreserve en obligaties over ETF's tot vastgoed en alternatieven. Je sluit af met voorbeeldportefeuilles en een concreet actieplan in vijf stappen. Voor zelfstandige kinesitherapeuten, in eenmanszaak of vennootschap, en voor wie die stap overweegt.",
     leerdoelen: [
@@ -502,7 +502,7 @@ window.ELEARNINGS = [
     id: "voeding",
     titel: "Voeding in sport, revalidatie en herstel",
     desc: "Voeding in sport, revalidatie en herstel: van sportvoeding tot letsels, chirurgie en chronische aandoeningen.",
-    tijd: "5 uur", punten: 10, prijs: "95", module: "elearning-voeding.html",
+    tijd: "5 uur", punten: 8, prijs: "95", module: "elearning-voeding.html",
     img:"",
     lede: "Voeding bepaalt mee hoe snel een patiënt herstelt en hoe goed een sporter presteert. Deze module vertaalt de wetenschap naar concrete adviezen die je meteen in je praktijk kan toepassen.",
     leerdoelen: [
@@ -1774,7 +1774,7 @@ function InschrijfModal({
     fetch("/api/betaalopties").then(r => r.json()).then(o => { setOpties(o); if (!o.online && o.overschrijving) setBw("overschrijving"); }).catch(() => {});
   }, [open]);
   if (!open) return null;
-  const KZ_EL = [{ id: "finance", naam: "Organisatie van de praktijk – personal finance", ne: 10 }, { id: "voeding", naam: "Voeding in sport, revalidatie en herstel", ne: 10 }, { id: "pijn", naam: "Complexe pijn: begrijpen en in beweging brengen", ne: 8 }];
+  const KZ_EL = [{ id: "finance", naam: "Organisatie van de praktijk – personal finance", ne: 8 }, { id: "voeding", naam: "Voeding in sport, revalidatie en herstel", ne: 8 }, { id: "pijn", naam: "Complexe pijn: begrijpen en in beweging brengen", ne: 8 }];
   const KZ_SE = [{ nr: "1", naam: "Manuele Therapie Refresher: Cx en Tx", datum: "di 13 april" }, { nr: "2", naam: "BPPV, duizeligheid & Ucx-hoofdpijn", datum: "di 11 mei" }, { nr: "3", naam: "Oefentherapie onderste lidmaat", datum: "di 8 juni" }, { nr: "4", naam: "TMJ & kaakproblemen", datum: "di 21 september" }, { nr: "5", naam: "Organisatie van de praktijk – boekhouding", datum: "di 9 november" }];
   const neEl = KZ_EL.filter(x => kEl.includes(x.id)).reduce((a, x) => a + x.ne, 0);
   const neElTelt = Math.min(neEl, 24);

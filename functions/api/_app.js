@@ -133,8 +133,8 @@ export async function btwStatus(env, d) {
 export const bedragMetBtw = (prijs, st) => Math.round(prijs * 100 * (st?.plichtig ? (100 + st.tarief) / 100 : 1));
 
 export const ELEARNINGS = {
-  finance: { naam: "Organisatie van de praktijk – personal finance", ne: 10, pad: "/elearning-finance" },
-  voeding: { naam: "Voeding in sport, revalidatie en herstel", ne: 10, pad: "/elearning-voeding" },
+  finance: { naam: "Organisatie van de praktijk – personal finance", ne: 8, pad: "/elearning-finance" },
+  voeding: { naam: "Voeding in sport, revalidatie en herstel", ne: 8, pad: "/elearning-voeding" },
   pijn: { naam: "Complexe pijn: begrijpen en in beweging brengen", ne: 8, pad: "/elearning-pijn" },
 };
 // Per opleiding later aan te vullen: slides: "https://…" (link naar de slides, verschijnt dan in het portaal).
