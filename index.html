@@ -1775,7 +1775,7 @@ function InschrijfModal({
   }, [open]);
   if (!open) return null;
   const KZ_EL = [{ id: "finance", naam: "Organisatie van de praktijk – personal finance", ne: 8 }, { id: "voeding", naam: "Voeding in sport, revalidatie en herstel", ne: 8 }, { id: "pijn", naam: "Complexe pijn: begrijpen en in beweging brengen", ne: 8 }];
-  const KZ_SE = [{ nr: "1", naam: "Manuele Therapie Refresher: Cx en Tx", datum: "di 13 april" }, { nr: "2", naam: "BPPV, duizeligheid & Ucx-hoofdpijn", datum: "di 11 mei" }, { nr: "3", naam: "Oefentherapie onderste lidmaat", datum: "di 8 juni" }, { nr: "4", naam: "TMJ & kaakproblemen", datum: "di 21 september" }, { nr: "5", naam: "Organisatie van de praktijk – boekhouding", datum: "di 9 november" }];
+  const KZ_SE = [{ nr: "1", naam: "Manuele Therapie Refresher: Cx en Tx", datum: "di 13 april" }, { nr: "2", naam: "BPPV, duizeligheid & Ucx-hoofdpijn", datum: "di 11 mei" }, { nr: "3", naam: "Oefentherapie onderste lidmaat", datum: "di 8 juni" }, { nr: "4", naam: "TMJ & kaakproblemen", datum: "di 21 september" }, { nr: "5", naam: "Understand Your Numbers – Boekhouden voor zorgverleners", datum: "di 9 november" }];
   const neEl = KZ_EL.filter(x => kEl.includes(x.id)).reduce((a, x) => a + x.ne, 0);
   const neElTelt = Math.min(neEl, 24);
   const neSe = Object.keys(kSe).length * 8;
@@ -2092,8 +2092,8 @@ const TOPICS = [{
   desc: "Klachten van het kaakgewricht en de kauwspieren herkennen, onderzoeken en behandelen, ook in samenhang met nekpijn en hoofdpijn.",
   ne: 8
 }, {
-  topic: "Organisatie van de praktijk – boekhouding",
-  desc: "Je kinesitherapiepraktijk organiseren binnen een patiëntgericht en geïntegreerd zorgmodel, met multidisciplinaire samenwerking en kwaliteitszorg als rode draad.",
+  topic: "Understand Your Numbers – Boekhouden voor zorgverleners",
+  desc: "Praat mee met je boekhouder. Begrijp je cijfers. Neem controle over je onderneming. Leer de basisprincipes van boekhouding, je jaarrekening en fiscaliteit, zodat je als zorgverlener de financiële gezondheid van je praktijk beter begrijpt.",
   ne: 8
 }];
 function App() {

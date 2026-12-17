@@ -143,7 +143,7 @@ export const SESSIES = {
   2: { naam: "BPPV, duizeligheid & Ucx-hoofdpijn", datum: "di 11 mei 2027", dag: "2027-05-11", ne: 8 },
   3: { naam: "Oefentherapie onderste lidmaat", datum: "di 8 juni 2027", dag: "2027-06-08", ne: 8 },
   4: { naam: "TMJ & kaakproblemen", datum: "di 21 september 2027", dag: "2027-09-21", ne: 8 },
-  5: { naam: "Organisatie van de praktijk – boekhouding", datum: "di 9 november 2027", dag: "2027-11-09", ne: 8, enkelOnline: true },
+  5: { naam: "Understand Your Numbers – Boekhouden voor zorgverleners", datum: "di 9 november 2027", dag: "2027-11-09", ne: 8, enkelOnline: true },
 };
 // Locatie van de fysieke opleidingen.
 export const LOCATIE = { naam: "Bodyworld", adres: "Tinstraat 42, 2580 Putte", kaart: "https://www.google.com/maps/search/?api=1&query=Bodyworld%2C+Tinstraat+42%2C+2580+Putte" };
