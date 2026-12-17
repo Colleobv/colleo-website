@@ -447,7 +447,9 @@ window.META = {"titel": "Voeding in sport, revalidatie en herstel", "lede": "Wet
     if (st.type === 'casus') S.push({ t: 'casus', part: part, step: st, id: 'c' + si, eyebrow: eb + ' · Casus', title: st.titel });
     if (st.type === 'widget') S.push({ t: 'widget', part: part, step: st, eyebrow: eb + ' · Doe het zelf', title: st.titel });
     if (st.type === 'toets') S.push({ t: 'toets', part: 'toets', step: st, eyebrow: 'Afsluiten', title: 'Eindtoets' });
+    if (si === 0) S.push({ t: 'artikels', part: 'd0', eyebrow: 'Start · Voorbereiding', title: 'Lees eerst deze twee artikels' });
   });
+  const ART_I = S.findIndex(function (s) { return s.t === 'artikels'; });
   S.push({ t: 'feedback', part: 'toets', eyebrow: 'Afsluiten', title: 'Jouw feedback' });
   S.push({ t: 'end', part: 'toets', eyebrow: 'Afsluiten', title: 'Afronding' });
   const firstRefl = S.find(function (s) { return s.t === 'refl'; });
@@ -457,13 +459,18 @@ window.META = {"titel": "Voeding in sport, revalidatie en herstel", "lede": "Wet
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
   let st = load(); st.seen = st.seen || {}; st.ans = st.ans || {}; st.refl = st.refl || {}; st.cas = st.cas || {};
+  if (!st.art) {
+    const sh = {}; Object.keys(st.seen).forEach(function (k) { const i = +k; sh[i >= ART_I ? i + 1 : i] = st.seen[k]; }); st.seen = sh;
+    if (st.cur != null && st.cur >= ART_I) st.cur++;
+    st.art = 1; save();
+  }
   let cur = Math.min(st.cur || 0, S.length - 1);
 
   const pane = document.getElementById('pane'), prev = document.getElementById('prev'), next = document.getElementById('next');
   prev.innerHTML = icon('arrowL', 18) + ' Vorige';
   document.getElementById('menuBtn').innerHTML = icon('menu', 18);
   function partIndex(k) { return parts.findIndex(function (p) { return p.key === k; }); }
-  const tIcon = { video: 'play', card: 'book', q: 'target', refl: 'pen', casus: 'user', widget: 'chart', toets: 'medal', feedback: 'pen', end: 'medal', intro: 'list', doelen: 'target' };
+  const tIcon = { video: 'play', card: 'book', q: 'target', refl: 'pen', casus: 'user', widget: 'chart', toets: 'medal', feedback: 'pen', end: 'medal', intro: 'list', doelen: 'target', artikels: 'book' };
   function chrome() {
     document.getElementById('count').innerHTML = 'Stap <b>' + (cur + 1) + '</b> / ' + S.length;
     document.getElementById('bar').style.width = Math.round(cur / (S.length - 1) * 100) + '%';
@@ -550,13 +557,39 @@ window.META = {"titel": "Voeding in sport, revalidatie en herstel", "lede": "Wet
       pane.innerHTML = head(s) + '<p class="lede">' + esc(v.intro) + '</p>' + videoHtml(v) +
         (v.punten ? '<div class="card"><h4 class="ch">' + icon('list', 18) + ' In deze video</h4><ul class="vlist">' + v.punten.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div>' : '');
       setNext('Ik heb dit bekeken', true);
-    } else if (s.t === 'q') renderQ(s);
+    } else if (s.t === 'artikels') renderArtikels(s);
+    else if (s.t === 'q') renderQ(s);
     else if (s.t === 'refl') renderRefl(s);
     else if (s.t === 'casus') renderCasus(s);
     else if (s.t === 'widget') renderWidget(s);
     else if (s.t === 'toets') renderToets(s);
     else if (s.t === 'feedback') renderFeedback(s);
     else renderEnd(s);
+  }
+
+  const ARTIKELS = [
+    { titel: 'The impact of dietary protein supplementation on recovery from resistance exercise-induced muscle damage: a systematic review with meta-analysis',
+      bron: 'Pearson AG, Hind K, Macnaughton LS · European Journal of Clinical Nutrition, 2023 · systematische review en meta-analyse (29 studies)',
+      pdf: '/artikels/voeding/Pearson-2023-eiwit-herstel-spierschade.pdf', doi: 'https://doi.org/10.1038/s41430-022-01250-y',
+      waarom: 'Onderbouwt het deel over sportvoeding en eiwit: wat doet eiwit rond een krachttraining nu echt voor het herstel van spierschade?',
+      let: ['Eiwit rond de training beperkt het krachtverlies en de CK-stijging in de dagen na een zware krachtsessie.', 'Op spierpijn (DOMS) heeft eiwit geen aantoonbaar effect.', 'Type, timing en dosis van het eiwit maakten in deze studies weinig verschil; een food-first-aanpak volstaat meestal.', 'Kanttekening: 94% van de deelnemers waren jonge mannen. Wees voorzichtig met vertalen naar vrouwen en ouderen.'] },
+    { titel: 'Short-term effects of dietary protein supplementation on physical recovery in older patients at risk of malnutrition during inpatient rehabilitation: a pilot RCT',
+      bron: 'Strasser B, Grote V, Bily W, et al. · Healthcare, 2023 · gerandomiseerde pilootstudie (n = 20)',
+      pdf: '/artikels/voeding/Strasser-2023-eiwit-ouderen-revalidatie.pdf', doi: 'https://doi.org/10.3390/healthcare11162317',
+      waarom: 'Sluit aan bij het deel over voeding in revalidatie: ondervoeding, sarcopenie en eiwitnoden bij oudere revalidanten.',
+      let: ['Bij ouderen in revalidatie wordt 1,2 à 1,5 g eiwit per kg per dag aanbevolen, meer dan de klassieke 0,8 g.', 'Ondervoeding en sarcopenie komen vaak samen voor; bijna de helft van de risicopatiënten werd niet doorverwezen naar een diëtist.', 'Extra eiwit gaf op drie weken geen betere handknijpkracht of functie: kleine studie, korte duur en een te lage trainingsintensiteit.', 'Boodschap voor de kine: eiwit werkt pas echt samen met voldoende intensieve krachttraining.'] }
+  ];
+  function renderArtikels(s) {
+    let h = head(s) + '<p class="lede">Deze e-learning bouwt voort op twee recente wetenschappelijke artikels. Lees ze best vóór je verdergaat: zo begrijp je de video’s en casussen over eiwit, herstel en revalidatie beter. Reken op ongeveer een uur leestijd voor beide samen.</p>';
+    ARTIKELS.forEach(function (a, i) {
+      h += '<div class="card"><span class="eyebrow">Artikel ' + (i + 1) + '</span><h3 style="font-size:1.1rem;margin:6px 0 6px">' + esc(a.titel) + '</h3><p class="small" style="margin:0 0 12px">' + esc(a.bron) + '</p>' +
+        '<p><b>Waarom lezen?</b> ' + esc(a.waarom) + '</p>' +
+        '<h4 class="ch" style="margin-top:14px">' + icon('list', 18) + ' Let bij het lezen op</h4><ul class="vlist">' + a.let.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
+        '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><a class="btn btn-primary" href="' + a.pdf + '" target="_blank" rel="noopener">' + icon('book', 18) + ' Open het artikel (pdf)</a><a class="btn btn-ghost" href="' + a.doi + '" target="_blank" rel="noopener">Bekijk online</a></div></div>';
+    });
+    h += callout('tip', 'Tip', 'Focus bij het lezen op de inleiding, de resultaten in de samenvatting en de discussie. De statistische details hoef je niet te kennen voor de eindtoets. Beide artikels zijn in het Engels en vrij beschikbaar (open access).');
+    pane.innerHTML = h;
+    setNext('Ik heb de artikels gelezen', true);
   }
 
   function renderIntro() {
