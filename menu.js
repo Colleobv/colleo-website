@@ -29,7 +29,8 @@
       return '<a href="' + l[0] + '"' + (on ? ' class="active" aria-current="page" style="color:var(--navy)"' : '') + '>' + l[1] + '</a>';
     }).join('');
   }
-  var NAV = html(MENU, true), FOOT = html(FOOTER, false);
+  // Op gsm verdwijnt de knop "Inloggen" bovenaan (te weinig plaats); daarom staat hij dan onderaan in het uitklapmenu.
+  var NAV = html(MENU, true) + '<a href="login.html" class="nav-menu-login">Inloggen</a>', FOOT = html(FOOTER, false);
 
   function fill() {
     document.querySelectorAll('.nav-links').forEach(function (el) { if (el.getAttribute('data-menu') !== '1') { el.innerHTML = NAV; el.setAttribute('data-menu', '1'); } });
@@ -56,7 +57,9 @@
 
   // Wat extra ruimte tussen de menulinks en "Inloggen".
   var st = document.createElement('style');
-  st.textContent = '@media (min-width: 861px) { .nav .nav-cta { margin-left: 12px; } }';
+  st.textContent = '@media (min-width: 861px) { .nav .nav-cta { margin-left: 12px; } }'
+    + ' .nav-links a.nav-menu-login { display: none; }'
+    + ' @media (max-width: 520px) { body.menu-open .nav-links a.nav-menu-login { display: block; font-weight: 600; color: var(--navy, #1e2d4a); border-top: 1px solid var(--hairline-soft, rgba(30,45,74,.12)); margin-top: 6px; padding-top: 14px; } }';
   document.head.appendChild(st);
 
   function run() { fill(); burger(); }
