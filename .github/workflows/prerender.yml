@@ -1,0 +1,27 @@
+# Na elke wijziging aan index.html: de tekst van de homepagina opnieuw in de HTML zetten (voor Google).
+# Zie tools/prerender.mjs. De commit van deze workflow start zichzelf niet opnieuw.
+name: Homepagina voor Google
+on:
+  push:
+    branches: [main]
+    paths: [index.html, tools/prerender.mjs]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: prerender
+jobs:
+  prerender:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: node tools/prerender.mjs
+      - name: Bijwerken
+        run: |
+          if git diff --quiet index.html; then echo "Niets te doen."; exit 0; fi
+          git config user.name "colleo-bot"
+          git config user.email "info@colleo.be"
+          git commit -am "Homepagina: tekst voor Google bijgewerkt"
+          git push

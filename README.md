@@ -19,6 +19,11 @@ Het menu bovenaan en de links in de footer staan op één plek: `menu.js` (lijst
 
 Elke publieke pagina heeft een beschrijving en deelinfo (`og:`-tags) met de deelafbeelding `img/deel.jpg` (1200 × 630). Daarnaast `robots.txt` (portaal, beheer en statistieken uitgesloten) en `sitemap.xml`.
 
+- **Homepagina leesbaar voor Google:** `index.html` wordt met React in de browser opgebouwd. Een kopie van de getekende tekst staat tussen `<!--PRERENDER-->` en `<!--/PRERENDER-->` in `<div id="root">`. Die wordt automatisch vernieuwd door de GitHub Action "Homepagina voor Google" (`.github/workflows/prerender.yml`, script `tools/prerender.mjs`) na elke push die `index.html` wijzigt. Niet met de hand aanpassen.
+- **Gestructureerde gegevens:** in `index.html` (blok `application/ld+json`): Colleo als opleidingsorganisatie.
+- **Icoon:** `favicon.ico`, `img/favicon-48.png`, `img/apple-touch-icon.png`, logo `img/logo-512.png`.
+- **Google Search Console:** domeineigendom colleo.be (geverifieerd via DNS bij Cloudflare). Sitemap ingediend: `https://colleo.be/sitemap.xml`.
+
 ## Statistieken (cookievrij)
 
 Eigen bezoekersstatistieken, zonder cookies of externe diensten. Dashboard: **colleo.be/statistieken** (eigen wachtwoord, los van het wachtwoordscherm).
