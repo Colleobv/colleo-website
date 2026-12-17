@@ -11,7 +11,7 @@
 //                               Zolang dit ontbreekt, kan de klant enkel online (Bancontact) betalen.
 //   MOLLIE_METHODS    (Text)    optioneel: betaalmethodes bij Mollie, gescheiden door komma's (standaard: bancontact).
 // Zolang de Billit-sleutels ontbreken, wordt er geen factuur gemaakt (de betaling zelf werkt wel).
-import { OPLEIDINGEN, ELEARNINGS, geefToegang, maakInloglink, digits } from "./_app.js";
+import { OPLEIDINGEN, ELEARNINGS, geefToegang, maakInloglink, digits, adminEmail } from "./_app.js";
 import { stuurMail, inlogMail, overschrijvingMail, mailKlaar } from "./_mail.js";
 
 export const mollieKlaar = (env) => !!env.MOLLIE_API_KEY;
@@ -73,6 +73,8 @@ export const haalBetaling = (env, id) => mollie(env, "GET", "/payments/" + encod
 // Particulieren krijgen de factuur als bijlage bij deze welkomstmail (geen aparte mail van Billit meer).
 export async function naBetaling(env, d, request, row, { factuur = true } = {}) {
   const items = await geefToegang(d, row);
+  // Toegang is gegeven: melding naar Colleo (info@colleo.be). Mag nooit de rest tegenhouden.
+  try { await meldNieuweDeelnemer(env, row, items); } catch {}
   let mail = null, fact = null;
   if (factuur && billitKlaar(env) && !row.factuur_id) fact = await maakFactuur(env, d, row, { zelfMailen: mailKlaar(env) });
   if (mailKlaar(env)) {
@@ -86,6 +88,34 @@ export async function naBetaling(env, d, request, row, { factuur = true } = {}) 
   }
   if (fact) delete fact.pdf;
   return { mail, factuur: fact };
+}
+
+// Melding aan Colleo zodra een betaalde inschrijving toegang tot het portaal heeft.
+const escH = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+async function meldNieuweDeelnemer(env, row, items) {
+  if (!mailKlaar(env)) return;
+  const naam = `${row.voornaam || ""} ${row.achternaam || ""}`.trim() || row.email;
+  const wat = [OPLEIDINGEN[row.opleiding]?.naam || row.opleiding, ...items.map((x) => "E-learning: " + (ELEARNINGS[x]?.naam || x))]
+    .filter((v, i, a) => v && a.indexOf(v) === i);
+  const betaald = row.betaalwijze === "overschrijving" ? "overschrijving" : row.mollie_id ? "online (Bancontact)" : "manueel op Betaald gezet";
+  const regels = [
+    ["Naam", naam],
+    ["E-mail", row.email],
+    ["RIZIV", row.riziv || "–"],
+    ...(row.factuur_type === "onderneming" && row.bedrijf ? [["Bedrijf", row.bedrijf]] : []),
+    ["Bedrag", euroTekst(Number(row.bedrag) || 0)],
+    ["Betaald via", betaald],
+  ];
+  const text = `Nieuwe deelnemer: ${naam} heeft betaald en heeft nu toegang tot het portaal.\n\n`
+    + regels.map(([k, v]) => `${k}: ${v}`).join("\n")
+    + `\n\nToegang tot:\n` + wat.map((w) => "- " + w).join("\n")
+    + `\n\nAlle inschrijvingen staan in het beheer: colleo.be/beheer`;
+  const html = `<div style="font-family:Segoe UI,Arial,sans-serif;font-size:15px;line-height:1.6;color:#1b2436;max-width:560px">`
+    + `<p><b>${escH(naam)}</b> heeft betaald en heeft nu toegang tot het portaal.</p>`
+    + `<table style="border-collapse:collapse">` + regels.map(([k, v]) => `<tr><td style="padding:2px 16px 2px 0;color:#5b6577">${escH(k)}</td><td>${escH(v)}</td></tr>`).join("") + `</table>`
+    + `<p style="margin-bottom:4px"><b>Toegang tot</b></p><ul style="margin-top:0">` + wat.map((w) => `<li>${escH(w)}</li>`).join("") + `</ul>`
+    + `<p style="color:#5b6577;font-size:13px">Alle inschrijvingen staan in het beheer: colleo.be/beheer</p></div>`;
+  await stuurMail(env, { to: adminEmail(env), subject: "Nieuwe deelnemer – " + naam + " – " + (wat[0] || "Colleo"), text, html });
 }
 
 // ---- Billit ----
